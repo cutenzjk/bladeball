@@ -1,6 +1,6 @@
-local BB_Mac = loadstring(game:HttpGet("https://github.com/biggaboy212/Maclib/releases/latest/download/maclib.txt"))()
-local BB_Version = "1.1.59-maclib"
-local BB_UIVersion = "MacLib"
+local BB_Mac = loadstring(game:HttpGet("https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/echo_lib.lua"))()
+local BB_Version = "1.1.60-echo"
+local BB_UIVersion = "Echo UI"
 local BB_Window
 
 local BB_Players = cloneref(game:GetService("Players"))
@@ -1478,7 +1478,7 @@ BB_Tabs.Config:InsertConfigSection("Left")
 BB_Sections.Credits:Header({ Name = "About" })
 BB_Sections.Credits:Paragraph({ Header = "Blade Ball Hub v" .. BB_Version, Body = "Auto Parry, ESP and automation for Blade Ball." })
 BB_Sections.Credits:Paragraph({ Header = "Developer", Body = "AkiraDev — github.com/akiradv" })
-BB_Sections.Credits:Paragraph({ Header = "Interface", Body = "MacLib by biggaboy212" })
+BB_Sections.Credits:Paragraph({ Header = "Interface", Body = "Echo inspired custom UI" })
 BB_Sections.Credits:Paragraph({ Header = "Credits", Body = "Open source community." })
 
 BB_Window:onUnloaded(function()
