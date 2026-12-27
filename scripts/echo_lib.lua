@@ -80,6 +80,9 @@ function UI:Window(settings)
     end)
     UIS.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseButton1 then move=false end end)
     local resizing=nil
+    local menuKey=Enum.KeyCode.RightShift
+    local waitingForMenuKey=false
+    local menuKeyLabel
     local startPointer=nil
     local startRect=nil
     local function resizeTo(pointer)
@@ -125,7 +128,13 @@ function UI:Window(settings)
     end)
     UIS.InputBegan:Connect(function(input,processed)
         if not gui.Parent then return end
-        if not processed and input.KeyCode == Enum.KeyCode.RightShift then
+        if waitingForMenuKey and input.UserInputType==Enum.UserInputType.Keyboard then
+            waitingForMenuKey=false
+            menuKey=input.KeyCode
+            if menuKeyLabel then menuKeyLabel.Text=menuKey.Name end
+            return
+        end
+        if not processed and input.KeyCode == menuKey then
             gui.Enabled=not gui.Enabled
             blur.Enabled=gui.Enabled
         end
@@ -290,6 +299,14 @@ function UI:Window(settings)
             function tab:InsertConfigSection(side)
                 local section=self:Section({Side=side or "Right"})
                 section:Header({Name="Configuration"})
+                local row,caption=line(section.body,"Menu toggle key",34)
+                caption.Size=UDim2.new(0.55,0,1,0)
+                menuKeyLabel=make("TextButton",{Size=UDim2.new(0.42,0,0,27),Position=UDim2.new(0.58,0,0.5,-13),BackgroundColor3=Color3.fromRGB(43,46,53),Text=menuKey.Name,TextColor3=theme.text,TextSize=11,Font=Enum.Font.GothamMedium,AutoButtonColor=true,BorderSizePixel=0},row)
+                round(menuKeyLabel,5)
+                menuKeyLabel.MouseButton1Click:Connect(function()
+                    waitingForMenuKey=true
+                    menuKeyLabel.Text="Press a key..."
+                end)
                 section:Paragraph({Header="Session settings",Body="Controls reset when the script is restarted."})
                 section:Button({Name="Exit panel",Callback=function() win:Unload() end})
                 return section
