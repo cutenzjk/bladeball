@@ -1,4 +1,4 @@
-const BOT_DATAURL = "https://raw.githubusercontent.com/akiradv/scriptsroblox/main/scripts.json";
+const BOT_DATAURL = "https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts.json";
 const BOT_LOCALURL = "scripts.json";
 const BOT_CACHE_KEY = "scriptsdev:data:v1";
 const BOT_CACHE_TTL = 60 * 60 * 1000;
