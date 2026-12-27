@@ -1,5 +1,5 @@
 local BB_Mac = loadstring(game:HttpGet("https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/echo_lib.lua"))()
-local BB_Version = "1.1.62-rezolve"
+local BB_Version = "1.1.63-rezolve"
 local BB_UIVersion = "Rezolve"
 local BB_Window
 
@@ -1468,10 +1468,7 @@ BB_Sections.Server:Button({ Name = "Server Hop", Callback = function()
 end })
 
 BB_Mac:SetFolder("BladeBall")
-local BB_SettingsSection = BB_Tabs.Config:Section({ Side = "Left" })
-BB_SettingsSection:Header({ Name = "Menu hotkey" })
-BB_SettingsSection:Paragraph({ Header = "Toggle menu", Body = "Click the key button to choose the key used to show or hide Rezolve." })
-BB_Tabs.Config:InsertConfigSection("Right")
+BB_Tabs.Config:InsertConfigSection("Left")
 BB_Sections.Credits:Header({ Name = "About" })
 BB_Sections.Credits:Paragraph({ Header = "Rezolve", Body = "Auto Parry, ESP and automation for Blade Ball." })
 BB_Sections.Credits:Paragraph({ Header = "Interface", Body = "Rezolve UI" })
