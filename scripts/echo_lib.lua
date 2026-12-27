@@ -62,7 +62,7 @@ function UI:Window(settings)
     mark.TextXAlignment=Enum.TextXAlignment.Center
     local brand=text(panel,"REZOLVE",17,theme.text,true)
     brand.Size=UDim2.fromOffset(120,28); brand.Position=UDim2.fromOffset(42,9)
-    local version=text(panel,"v"..tostring(settings.Version or "1.1.68-rezolve"),10,theme.muted)
+    local version=text(panel,"v"..tostring(settings.Version or "1.1.69-rezolve"),10,theme.muted)
     version.Size=UDim2.fromOffset(130,20); version.Position=UDim2.new(0,15,1,-23)
     make("Frame",{Size=UDim2.new(1,-28,0,1),Position=UDim2.fromOffset(14,44),BackgroundColor3=Color3.fromRGB(52,57,65),BorderSizePixel=0},panel)
     local drag = make("TextButton", {Size=UDim2.new(1,0,0,47),BackgroundTransparency=1,Text="",ZIndex=5}, panel)
