@@ -1364,7 +1364,7 @@ local BB_Tabs = {
     Visual = BB_TabGroup:Tab({ Name = "Visual", Image = "rbxassetid://12187365364" }),
     Player = BB_TabGroup:Tab({ Name = "Player", Image = "rbxassetid://18824531983" }),
     Server = BB_TabGroup:Tab({ Name = "Server", Image = "rbxassetid://10734975914" }),
-    Config = BB_TabGroup:Tab({ Name = "Config", Image = "rbxassetid://10734971302" }),
+    Config = BB_TabGroup:Tab({ Name = "Settings", Image = "rbxassetid://10734971302" }),
     Credits = BB_TabGroup:Tab({ Name = "Credits", Image = "rbxassetid://12148445197" }),
 }
 
@@ -1468,7 +1468,10 @@ BB_Sections.Server:Button({ Name = "Server Hop", Callback = function()
 end })
 
 BB_Mac:SetFolder("BladeBall")
-BB_Tabs.Config:InsertConfigSection("Left")
+local BB_SettingsSection = BB_Tabs.Config:Section({ Side = "Left" })
+BB_SettingsSection:Header({ Name = "Menu hotkey" })
+BB_SettingsSection:Paragraph({ Header = "Toggle menu", Body = "Click the key button to choose the key used to show or hide Rezolve." })
+BB_Tabs.Config:InsertConfigSection("Right")
 BB_Sections.Credits:Header({ Name = "About" })
 BB_Sections.Credits:Paragraph({ Header = "Rezolve", Body = "Auto Parry, ESP and automation for Blade Ball." })
 BB_Sections.Credits:Paragraph({ Header = "Interface", Body = "Rezolve UI" })
