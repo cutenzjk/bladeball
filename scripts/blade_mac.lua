@@ -1,5 +1,5 @@
-local BB_Mac = loadstring(game:HttpGet("https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/echo_lib.lua?v=1.1.66"))()
-local BB_Version = "1.1.66-rezolve"
+local BB_Mac = loadstring(game:HttpGet("https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/echo_lib.lua?v=1.1.67"))()
+local BB_Version = "1.1.67-rezolve"
 local BB_UIVersion = "Rezolve"
 local BB_Window
 
@@ -1113,7 +1113,7 @@ local function BB_RenderCombinedESP()
                     abilityLbl.AutomaticSize = Enum.AutomaticSize.X
                     abilityLbl.BackgroundTransparency = 1
                     abilityLbl.TextSize = 14
-                    abilityLbl.Font = Enum.Font.GothamBold
+                    abilityLbl.Font = Enum.Font.SourceSansSemibold
                     abilityLbl.TextStrokeTransparency = 0
                     abilityLbl.Parent = abilityFrame
 
@@ -1124,7 +1124,7 @@ local function BB_RenderCombinedESP()
                     nameLbl.AutomaticSize = Enum.AutomaticSize.X
                     nameLbl.BackgroundTransparency = 1
                     nameLbl.TextSize = 14
-                    nameLbl.Font = Enum.Font.GothamBold
+                    nameLbl.Font = Enum.Font.SourceSansSemibold
                     nameLbl.TextStrokeTransparency = 0
                     nameLbl.Parent = mainFrame
 
@@ -1135,7 +1135,7 @@ local function BB_RenderCombinedESP()
                     distLbl.AutomaticSize = Enum.AutomaticSize.X
                     distLbl.BackgroundTransparency = 1
                     distLbl.TextSize = 12
-                    distLbl.Font = Enum.Font.GothamMedium
+                    distLbl.Font = Enum.Font.SourceSans
                     distLbl.TextStrokeTransparency = 0
                     distLbl.Parent = mainFrame
 
