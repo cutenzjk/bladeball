@@ -62,7 +62,7 @@ function UI:Window(settings)
     round(mark,2)
     local subtitle=text(panel,"BLADE BALL  /  CONTROL CENTER",10,theme.muted,true)
     subtitle.Size=UDim2.fromOffset(260,20); subtitle.Position=UDim2.fromOffset(144,13)
-    local version=text(panel,"v"..tostring(settings.Version or "1.1.62-rezolve"),10,theme.muted)
+    local version=text(panel,"v"..tostring(settings.Version or "1.1.64-rezolve"),10,theme.muted)
     version.Size=UDim2.fromOffset(130,20); version.Position=UDim2.new(0,15,1,-23)
     make("Frame",{Size=UDim2.new(1,-28,0,1),Position=UDim2.fromOffset(14,44),BackgroundColor3=Color3.fromRGB(52,57,65),BorderSizePixel=0},panel)
     local drag = make("TextButton", {Size=UDim2.new(1,0,0,47),BackgroundTransparency=1,Text="",ZIndex=5}, panel)
@@ -156,7 +156,7 @@ function UI:Window(settings)
             local icons={
                 Main="rbxassetid://7734056411", Curve="rbxassetid://7743872758",
                 Visual="rbxassetid://7733964126", Player="rbxassetid://7743871002",
-                Server="rbxassetid://7734053426", Config="rbxassetid://7734053495",
+                Server="rbxassetid://7734053426", Config="rbxassetid://7734053495", Settings="rbxassetid://7734053495",
                 Credits="rbxassetid://7733964719"
             }
             local button=make("TextButton", {Size=UDim2.fromOffset(38,38),Position=UDim2.fromOffset(8,16+(index-1)*52),BackgroundColor3=index==1 and Color3.fromRGB(64,39,21) or theme.rail,Text="",BorderSizePixel=0}, rail)
