@@ -431,9 +431,14 @@ end
 local BB_Parry = {}
 function BB_Parry.execute()
     if BB_System.__properties.__parries > 10000 or not BB_LocalPlayer.Character then return end
-    local ok = BB_FireParryRemote(BB_GetCurveCFrame())
+    local ok = false
+    if type(BB_FireParryRemote) == "function" then
+        ok = BB_FireParryRemote(BB_GetCurveCFrame())
+    end
     if not ok then
-        BB_TriggerBlockFallback()
+        if type(BB_TriggerBlockFallback) == "function" then
+            BB_TriggerBlockFallback()
+        end
     end
     BB_System.__properties.__parries = BB_System.__properties.__parries + 1
     task.delay(0.5, function()
@@ -443,9 +448,14 @@ end
 
 function BB_Parry.keypress()
     if BB_System.__properties.__parries > 10000 or not BB_LocalPlayer.Character then return end
-    local ok = BB_FireParryRemote(BB_GetCurveCFrame())
+    local ok = false
+    if type(BB_FireParryRemote) == "function" then
+        ok = BB_FireParryRemote(BB_GetCurveCFrame())
+    end
     if not ok then
-        BB_TriggerBlockFallback()
+        if type(BB_TriggerBlockFallback) == "function" then
+            BB_TriggerBlockFallback()
+        end
     end
     BB_System.__properties.__parries = BB_System.__properties.__parries + 1
     task.delay(0.5, function()
@@ -454,8 +464,12 @@ function BB_Parry.keypress()
 end
 
 function BB_Parry.execute_action()
-    BB_PlayGrabParry()
-    BB_Parry.execute()
+    if type(BB_PlayGrabParry) == "function" then
+        pcall(BB_PlayGrabParry)
+    end
+    if BB_Parry and type(BB_Parry.execute) == "function" then
+        BB_Parry.execute()
+    end
 end
 
 local function BB_LinearPredict(a, b, t) return a + (b - a) * t end
@@ -586,6 +600,7 @@ local function BB_GetEntityProperties()
     return {Velocity = entityVelocity, Direction = entityDirection, Distance = entityDistance}
 end
 
+
 local function BB_GetBallProperties()
     local ball = BB_Ball.get()
     if not ball or not BB_LocalPlayer.Character or not BB_LocalPlayer.Character.PrimaryPart then return false end
@@ -599,7 +614,6 @@ end
 local function BB_SpamService(self)
     local ball = BB_Ball.get()
     local entity = BB_GetClosest()
-
     if not ball or not entity or not entity.PrimaryPart or not BB_LocalPlayer.Character or not BB_LocalPlayer.Character.PrimaryPart then return 0 end
     local velocity = ball.AssemblyLinearVelocity
     local speed = velocity.Magnitude
@@ -886,6 +900,7 @@ local function BB_UnlockAllCosmetics(state)
                 if string.find(tostring(arg3), "Abilit", 1, true) then
                     if ok then return result end
                     return {}
+
                 end
                 if ok and type(result) == "table" and #result > 0 then return result end
                 if arg4 ~= nil then return { arg4 } end
@@ -900,7 +915,6 @@ local function BB_UnlockAllCosmetics(state)
                             if shopItem and shopItem.OwnsItem and (shopItem.type == "Sword" or shopItem.type == "Explosion") then
                                 pcall(function()
                                     shopItem.OwnsItem:Set(true)
-
                                     shopItem.Section = "Owned"
                                     shopItem.ForceHide = false
                                 end)
@@ -1187,6 +1201,7 @@ end)
 for _, plr in ipairs(BB_Players:GetPlayers()) do
     plr.CharacterAdded:Connect(function()
         if BB_CombinedBillboards[plr] then pcall(function() BB_CombinedBillboards[plr]:Destroy() end) BB_CombinedBillboards[plr] = nil end
+
     end)
 end
 
@@ -1201,7 +1216,6 @@ BB_RunService.Heartbeat:Connect(function()
             else
                 if next(BB_CombinedBillboards) then
                     for plr, bb in pairs(BB_CombinedBillboards) do
-
                         if bb and bb.Parent then bb:Destroy() end
                     end
                     BB_CombinedBillboards = setmetatable({}, {__mode = "k"})
