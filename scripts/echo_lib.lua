@@ -54,7 +54,7 @@ function UI:Window(settings)
     round(rail,8)
     local panel = make("Frame", {Size=UDim2.new(1,-60,1,0),Position=UDim2.fromOffset(60,0),BackgroundColor3=theme.bg,BackgroundTransparency=0.02,BorderSizePixel=0}, shell)
     round(panel,8)
-    make("UIStroke",{Color=Color3.fromRGB(58,42,52),Thickness=1,Transparency=0.1},panel)
+    make("UIStroke",{Color=Color3.fromRGB(70,54,39),Thickness=1,Transparency=0.1},panel)
     local brand=text(panel,"REZOLVE",17,theme.text,true)
     brand.Size=UDim2.fromOffset(150,28); brand.Position=UDim2.fromOffset(16,9)
     local mark=make("Frame",{Size=UDim2.fromOffset(5,19),Position=UDim2.fromOffset(8,14),BackgroundColor3=theme.orange,BorderSizePixel=0},panel)
@@ -173,7 +173,7 @@ function UI:Window(settings)
             local button=make("TextButton", {Size=UDim2.fromOffset(38,38),Position=UDim2.fromOffset(8,16+(index-1)*52),BackgroundColor3=index==1 and Color3.fromRGB(64,39,21) or theme.rail,Text="",BorderSizePixel=0}, rail)
             round(button,7)
             local icon=make("ImageLabel",{Name="Icon",Size=UDim2.fromOffset(19,19),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),BackgroundTransparency=1,Image=icons[name] or properties.Image or icons.Main,ImageColor3=index==1 and theme.orange or theme.muted,ScaleType=Enum.ScaleType.Fit},button)
-            local page=make("Frame", {Size=UDim2.new(1,-28,1,-66),Position=UDim2.fromOffset(14,52),BackgroundTransparency=1,Visible=index==1}, panel)
+            local page=make("Frame", {Size=UDim2.new(1,-28,1,-82),Position=UDim2.fromOffset(14,52),BackgroundTransparency=1,Visible=index==1}, panel)
             local columns={}
             for n, side in ipairs({"Left","Right"}) do
                 local col=make("ScrollingFrame", {Name=side,Size=UDim2.new(0.5,-5,1,0),Position=n==1 and UDim2.fromOffset(0,0) or UDim2.new(0.5,5,0,0),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=theme.orange,CanvasSize=UDim2.fromOffset(0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y}, page)
@@ -185,7 +185,7 @@ function UI:Window(settings)
                 for _, other in ipairs(win.tabs) do
                     other.page.Visible=other==self
                     other.button.Icon.ImageColor3=other==self and theme.orange or theme.muted
-                    other.button.BackgroundColor3=other==self and Color3.fromRGB(31,13,22) or theme.rail
+                    other.button.BackgroundColor3=other==self and Color3.fromRGB(64,39,21) or theme.rail
                 end
             end
             button.MouseButton1Click:Connect(function() tab:Select() end)
