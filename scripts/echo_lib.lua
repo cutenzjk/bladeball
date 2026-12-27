@@ -79,20 +79,9 @@ function UI:Window(settings)
         end
     end)
     UIS.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseButton1 then move=false end end)
-    local resizeCursor=make("Frame",{Visible=false},gui)
     local resizing=nil
-    local hovered=nil
     local startPointer=nil
     local startRect=nil
-    local mouseWasEnabled=true
-    local function cursorActive(active,diagonal)
-        if not active and resizeCursor.Visible then
-            UIS.MouseIconEnabled=mouseWasEnabled
-        end
-        resizeCursor.Visible=active
-        if active then UIS.MouseIconEnabled=true end
-        if diagonal then UIS.MouseIcon="rbxasset://textures/Cursors/KeyboardMouse/ResizeNWSE.png" end
-    end
     local function resizeTo(pointer)
         if not resizing or not startPointer or not startRect then return end
         local dx=pointer.X-startPointer.X
@@ -113,17 +102,14 @@ function UI:Window(settings)
         fullSize=shell.Size
     end
     for _,spec in ipairs({{"NW",0,0,"nwse"},{"NE",1,0,"nesw"},{"SW",0,1,"nesw"},{"SE",1,1,"nwse"}}) do
-        local id,x,y,diagonal=spec[1],spec[2],spec[3],spec[4]
-        local handle=make("TextButton",{Name="Resize"..id,Size=UDim2.fromOffset(26,26),AnchorPoint=Vector2.new(x,y),Position=UDim2.fromScale(x,y),BackgroundTransparency=1,Text="",AutoButtonColor=false,ZIndex=20},shell)
-        handle.MouseEnter:Connect(function() hovered=id; cursorActive(true,diagonal) end)
-        handle.MouseLeave:Connect(function() if not resizing then hovered=nil; cursorActive(false) end end)
+        local id,x,y=spec[1],spec[2],spec[3]
+        local handle=make("TextButton",{Name="Resize"..id,Size=UDim2.fromOffset(14,14),AnchorPoint=Vector2.new(x,y),Position=UDim2.fromScale(x,y),BackgroundTransparency=1,Text="",AutoButtonColor=false,ZIndex=20},shell)
         handle.InputBegan:Connect(function(input)
             if input.UserInputType==Enum.UserInputType.MouseButton1 then
                 resizing=id
                 startPointer=input.Position
                 local pos,size=shell.AbsolutePosition,shell.AbsoluteSize
                 startRect={pos.X,pos.Y,pos.X+size.X,pos.Y+size.Y}
-                cursorActive(true,diagonal)
             end
         end)
     end
@@ -135,7 +121,6 @@ function UI:Window(settings)
     UIS.InputEnded:Connect(function(input)
         if input.UserInputType==Enum.UserInputType.MouseButton1 and resizing then
             resizing=nil
-            if not hovered then cursorActive(false) end
         end
     end)
     UIS.InputBegan:Connect(function(input,processed)
@@ -143,7 +128,6 @@ function UI:Window(settings)
         if not processed and input.KeyCode == Enum.KeyCode.RightShift then
             gui.Enabled=not gui.Enabled
             blur.Enabled=gui.Enabled
-            if not gui.Enabled then cursorActive(false) end
         end
     end)
     local collapsed=false
