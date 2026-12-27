@@ -22,7 +22,7 @@ local function sectionCard(column)
     round(outer,7)
     make("UIStroke", {Color=Color3.fromRGB(48,49,58),Transparency=0.25,Thickness=1}, outer)
     make("UIListLayout", {Padding=UDim.new(0,3), SortOrder=Enum.SortOrder.LayoutOrder}, outer)
-    make("UIPadding", {PaddingLeft=UDim.new(0,13), PaddingRight=UDim.new(0,13), PaddingTop=UDim.new(0,7), PaddingBottom=UDim.new(0,9)}, outer)
+    make("UIPadding", {PaddingLeft=UDim.new(0,11), PaddingRight=UDim.new(0,11), PaddingTop=UDim.new(0,5), PaddingBottom=UDim.new(0,6)}, outer)
     local layout = outer:FindFirstChildOfClass("UIListLayout")
     layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
         outer.Size = UDim2.new(1,-8,0,layout.AbsoluteContentSize.Y+16)
@@ -44,11 +44,11 @@ function UI:Window(settings)
     if oldBlur then oldBlur:Destroy() end
     local gui = make("ScreenGui", {Name="RezolvePanel",ResetOnSpawn=false,IgnoreGuiInset=true,DisplayOrder=1000}, host)
     pcall(function() UIS.MouseIcon = "" end)
-    local shell = make("Frame", {Size=UDim2.fromOffset(780,490),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),BackgroundTransparency=1}, gui)
+    local shell = make("Frame", {Size=UDim2.fromOffset(700,420),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),BackgroundTransparency=1}, gui)
     local scale = make("UIScale", {Scale=1}, shell)
     local function fit()
         local viewport=workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280,720)
-        scale.Scale=math.min(1.28,(viewport.X-24)/780,(viewport.Y-32)/490)
+        scale.Scale=math.min(1.28,(viewport.X-24)/700,(viewport.Y-32)/420)
     end
     fit()
     if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit) end
@@ -62,9 +62,7 @@ function UI:Window(settings)
     mark.TextXAlignment=Enum.TextXAlignment.Center
     local brand=text(panel,"REZOLVE",17,theme.text,true)
     brand.Size=UDim2.fromOffset(120,28); brand.Position=UDim2.fromOffset(42,9)
-    local subtitle=text(panel,"BLADE BALL  /  CONTROL CENTER",10,theme.muted,true)
-    subtitle.Size=UDim2.fromOffset(260,20); subtitle.Position=UDim2.fromOffset(170,13)
-    local version=text(panel,"v"..tostring(settings.Version or "1.1.67-rezolve"),10,theme.muted)
+    local version=text(panel,"v"..tostring(settings.Version or "1.1.68-rezolve"),10,theme.muted)
     version.Size=UDim2.fromOffset(130,20); version.Position=UDim2.new(0,15,1,-23)
     make("Frame",{Size=UDim2.new(1,-28,0,1),Position=UDim2.fromOffset(14,44),BackgroundColor3=Color3.fromRGB(52,57,65),BorderSizePixel=0},panel)
     local drag = make("TextButton", {Size=UDim2.new(1,0,0,47),BackgroundTransparency=1,Text="",ZIndex=5}, panel)
@@ -146,14 +144,6 @@ function UI:Window(settings)
             blur.Enabled=gui.Enabled
         end
     end)
-    local collapsed=false
-    local collapse=make("TextButton", {Size=UDim2.fromOffset(38,34),Position=UDim2.new(0,8,1,-44),BackgroundColor3=theme.rail,Text="◉",TextColor3=theme.orange,TextSize=20,BorderSizePixel=0}, rail)
-    collapse.MouseButton1Click:Connect(function()
-        collapsed=not collapsed
-        panel.Visible=not collapsed
-        blur.Enabled=not collapsed
-        if not collapsed then shell.Size=fullSize end
-    end)
     function win:TabGroup()
         local group={}
         function group:Tab(properties)
@@ -165,14 +155,14 @@ function UI:Window(settings)
                 Server="rbxassetid://7734053426", Config="rbxassetid://7734053495", Settings="rbxassetid://7734053495",
                 Credits="rbxassetid://7733964719"
             }
-            local button=make("TextButton", {Size=UDim2.fromOffset(38,38),Position=UDim2.fromOffset(8,16+(index-1)*52),BackgroundColor3=index==1 and Color3.fromRGB(64,39,21) or theme.rail,Text="",BorderSizePixel=0}, rail)
+            local button=make("TextButton", {Size=UDim2.fromOffset(34,34),Position=UDim2.fromOffset(10,14+(index-1)*44),BackgroundColor3=index==1 and Color3.fromRGB(64,39,21) or theme.rail,Text="",BorderSizePixel=0}, rail)
             round(button,7)
             local icon=make("ImageLabel",{Name="Icon",Size=UDim2.fromOffset(19,19),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),BackgroundTransparency=1,Image=icons[name] or properties.Image or icons.Main,ImageColor3=index==1 and theme.orange or theme.muted,ScaleType=Enum.ScaleType.Fit},button)
             local page=make("Frame", {Size=UDim2.new(1,-28,1,-82),Position=UDim2.fromOffset(14,52),BackgroundTransparency=1,Visible=index==1}, panel)
             local columns={}
             for n, side in ipairs({"Left","Right"}) do
                 local col=make("ScrollingFrame", {Name=side,Size=UDim2.new(0.5,-5,1,0),Position=n==1 and UDim2.fromOffset(0,0) or UDim2.new(0.5,5,0,0),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=theme.orange,CanvasSize=UDim2.fromOffset(0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y}, page)
-                make("UIListLayout", {Padding=UDim.new(0,10),SortOrder=Enum.SortOrder.LayoutOrder}, col)
+                make("UIListLayout", {Padding=UDim.new(0,7),SortOrder=Enum.SortOrder.LayoutOrder}, col)
                 columns[side]=col
             end
             local tab={page=page,button=button,columns=columns,current=nil}
@@ -192,7 +182,7 @@ function UI:Window(settings)
                     body=sectionCard(column)
                     self.body=body
                     local title=text(body,"◆  "..(p.Name or p.Text or "Section"),12,theme.text,true)
-                    title.Size=UDim2.new(1,0,0,25)
+                    title.Size=UDim2.new(1,0,0,21)
                     make("Frame", {Size=UDim2.new(1,0,0,2),BackgroundColor3=theme.orange,BorderSizePixel=0}, body)
                     return title
                 end
@@ -206,7 +196,7 @@ function UI:Window(settings)
                     return content
                 end
                 function section:Toggle(p,flag)
-                    local row,caption=line(body,p.Name,36)
+                    local row,caption=line(body,p.Name,30)
                     caption.Size=UDim2.new(1,-62,1,0)
                     local state=p.Default==true
                     local button=make("TextButton", {Size=UDim2.fromOffset(48,26),Position=UDim2.new(1,-50,0.5,-13),BackgroundColor3=state and theme.orange or Color3.fromRGB(69,73,81),Text="",AutoButtonColor=false,BorderSizePixel=0}, row)
