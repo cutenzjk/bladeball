@@ -79,24 +79,19 @@ function UI:Window(settings)
         end
     end)
     UIS.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseButton1 then move=false end end)
-    local resizeCursor=make("ImageLabel",{Size=UDim2.fromOffset(24,24),BackgroundTransparency=1,Image="rbxasset://textures/Cursors/KeyboardMouse/ResizeNWSE.png",ImageColor3=theme.orange,ScaleType=Enum.ScaleType.Fit,Visible=false,ZIndex=30},gui)
+    local resizeCursor=make("Frame",{Visible=false},gui)
     local resizing=nil
     local hovered=nil
     local startPointer=nil
     local startRect=nil
     local mouseWasEnabled=true
     local function cursorActive(active,diagonal)
-        if active and not resizeCursor.Visible then
-            mouseWasEnabled=UIS.MouseIconEnabled
-            UIS.MouseIconEnabled=false
-        elseif not active and resizeCursor.Visible then
+        if not active and resizeCursor.Visible then
             UIS.MouseIconEnabled=mouseWasEnabled
         end
         resizeCursor.Visible=active
-        if diagonal then
-            resizeCursor.Rotation=diagonal=="nwse" and 0 or 90
-            resizeCursor.Image=diagonal=="nwse" and "rbxasset://textures/Cursors/KeyboardMouse/ResizeNWSE.png" or "rbxasset://textures/Cursors/KeyboardMouse/ResizeNESW.png"
-        end
+        if active then UIS.MouseIconEnabled=true end
+        if diagonal then UIS.MouseIcon="rbxasset://textures/Cursors/KeyboardMouse/ResizeNWSE.png" end
     end
     local function resizeTo(pointer)
         if not resizing or not startPointer or not startRect then return end
@@ -135,9 +130,6 @@ function UI:Window(settings)
     UIS.InputChanged:Connect(function(input)
         if input.UserInputType==Enum.UserInputType.MouseMovement then
             if resizing then resizeTo(input.Position) end
-            if resizeCursor.Visible then
-                resizeCursor.Position=UDim2.fromOffset(input.Position.X+9,input.Position.Y+8)
-            end
         end
     end)
     UIS.InputEnded:Connect(function(input)
