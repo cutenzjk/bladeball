@@ -1,6 +1,6 @@
 local BB_Mac = loadstring(game:HttpGet("https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/echo_lib.lua"))()
-local BB_Version = "1.1.60-echo"
-local BB_UIVersion = "Echo UI"
+local BB_Version = "1.1.61-rezolve"
+local BB_UIVersion = "Rezolve"
 local BB_Window
 
 local BB_Players = cloneref(game:GetService("Players"))
@@ -1355,7 +1355,7 @@ BB_RunService.Heartbeat:Connect(function()
 end)
 
 BB_Window = BB_Mac:Window({
-    Title = "Blade Ball Hub",
+    Title = "Rezolve",
     Subtitle = "by AkiraDev | v" .. BB_Version,
     Size = UDim2.fromOffset(660, 560),
     AcrylicBlur = true,
@@ -1382,7 +1382,7 @@ local BB_Sections = {
 }
 
 BB_Sections.Main:Header({ Name = "Welcome" })
-BB_Sections.Main:Paragraph({ Header = "Blade Ball Hub", Body = "Version: v" .. BB_Version .. "\nDeveloper: AkiraDev" })
+BB_Sections.Main:Paragraph({ Header = "Rezolve", Body = "Version: v" .. BB_Version .. "\nDeveloper: AkiraDev" })
 BB_Sections.Main:Header({ Name = "Combat" })
 BB_Sections.Main:Toggle({ Name = "Auto Parry", Default = true, Callback = function(v)
     BB_System.__properties.__autoparry_enabled = v
@@ -1476,9 +1476,9 @@ end })
 BB_Mac:SetFolder("BladeBall")
 BB_Tabs.Config:InsertConfigSection("Left")
 BB_Sections.Credits:Header({ Name = "About" })
-BB_Sections.Credits:Paragraph({ Header = "Blade Ball Hub v" .. BB_Version, Body = "Auto Parry, ESP and automation for Blade Ball." })
+BB_Sections.Credits:Paragraph({ Header = "Rezolve v" .. BB_Version, Body = "Auto Parry, ESP and automation for Blade Ball." })
 BB_Sections.Credits:Paragraph({ Header = "Developer", Body = "AkiraDev — github.com/akiradv" })
-BB_Sections.Credits:Paragraph({ Header = "Interface", Body = "Echo inspired custom UI" })
+BB_Sections.Credits:Paragraph({ Header = "Interface", Body = "Rezolve UI" })
 BB_Sections.Credits:Paragraph({ Header = "Credits", Body = "Open source community." })
 
 BB_Window:onUnloaded(function()
@@ -1494,7 +1494,7 @@ BB_System.__properties.__play_animation = true
 BB_AutoParry.start()
 BB_AutoSpam.start()
 
-BB_Window:Notify({ Title = "Blade Ball Hub", Description = "Loaded v" .. BB_Version, Lifetime = 3 })
+BB_Window:Notify({ Title = "Rezolve", Description = "Loaded v" .. BB_Version, Lifetime = 3 })
 
 
 
