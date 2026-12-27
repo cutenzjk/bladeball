@@ -4,6 +4,7 @@ local UIS = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
+local HttpService = game:GetService("HttpService")
 local localPlayer = Players.LocalPlayer
 local UI = {Options = {}}
 local theme = {bg = Color3.fromRGB(16,18,22), rail = Color3.fromRGB(9,11,14), card = Color3.fromRGB(25,28,33), orange = Color3.fromRGB(255,132,34), text = Color3.fromRGB(246,247,249), muted = Color3.fromRGB(164,169,177)}
@@ -44,11 +45,12 @@ function UI:Window(settings)
     if oldBlur then oldBlur:Destroy() end
     local gui = make("ScreenGui", {Name="RezolvePanel",ResetOnSpawn=false,IgnoreGuiInset=true,DisplayOrder=1000}, host)
     pcall(function() UIS.MouseIcon = "" end)
-    local shell = make("Frame", {Size=UDim2.fromOffset(700,420),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),BackgroundTransparency=1}, gui)
+    UI.Options={}
+    local shell = make("Frame", {Size=UDim2.fromOffset(700,340),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),BackgroundTransparency=1}, gui)
     local scale = make("UIScale", {Scale=1}, shell)
     local function fit()
         local viewport=workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280,720)
-        scale.Scale=math.min(1.28,(viewport.X-24)/700,(viewport.Y-32)/420)
+        scale.Scale=math.min(1.28,(viewport.X-24)/700,(viewport.Y-32)/340)
     end
     fit()
     if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit) end
@@ -98,7 +100,7 @@ function UI:Window(settings)
         if resizing:find("W") then left=left+dx else right=right+dx end
         if resizing:find("N") then top=top+dy else bottom=bottom+dy end
         local factor=scale.Scale
-        local minW,minH=520*factor,340*factor
+        local minW,minH=520*factor,280*factor
         local viewport=workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280,720)
         local maxW,maxH=viewport.X-18,viewport.Y-18
         if right-left<minW then if resizing:find("W") then left=right-minW else right=left+minW end end
@@ -204,7 +206,7 @@ function UI:Window(settings)
                     local knob=make("Frame",{Size=UDim2.fromOffset(20,20),Position=UDim2.fromOffset(state and 25 or 3,3),BackgroundColor3=theme.text,BorderSizePixel=0},button)
                     round(knob,10)
                     local pop=make("UIScale",{Scale=1},button)
-                    local control={Value=state}
+                    local control={Value=state,Kind="Toggle"}
                     function control:SetValue(v)
                         self.Value=v==true
                         TweenService:Create(button,TweenInfo.new(0.18,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BackgroundColor3=self.Value and theme.orange or Color3.fromRGB(69,73,81)}):Play()
@@ -230,7 +232,7 @@ function UI:Window(settings)
                     local index=type(p.Default)=="number" and p.Default or 1
                     index=math.clamp(index,1,math.max(#choices,1))
                     local button=make("TextButton", {Size=UDim2.new(0.45,0,1,0),Position=UDim2.new(0.55,0,0,0),BackgroundTransparency=1,Text=tostring(choices[index] or "").."  ▾",TextColor3=theme.muted,TextSize=11,TextXAlignment=Enum.TextXAlignment.Right,Font=Enum.Font.SourceSansSemibold}, row)
-                    local control={Value=choices[index]}
+                    local control={Value=choices[index],Kind="Dropdown"}
                     local popup=nil
                     local outsideConnection=nil
                     local function closePopup()
@@ -290,7 +292,7 @@ function UI:Window(settings)
                     local fill=make("Frame", {Size=UDim2.new((initial-min)/(max-min),0,1,0),BackgroundColor3=theme.orange,BorderSizePixel=0}, track)
                     local knob=make("Frame", {Size=UDim2.fromOffset(10,10),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new((initial-min)/(max-min),0,0.5,0),BackgroundColor3=theme.text,BorderSizePixel=0}, track)
                     round(knob,5)
-                    local control={Value=initial}
+                    local control={Value=initial,Kind="Slider"}
                     function control:SetValue(v)
                         v=math.clamp(v,min,max)
                         if (p.Precision or 0)==0 then v=math.floor(v+0.5) end
@@ -317,7 +319,7 @@ function UI:Window(settings)
                     local index=1
                     local button=make("TextButton", {Size=UDim2.fromOffset(32,18),Position=UDim2.new(1,-34,0.5,-9),BackgroundColor3=colors[1],Text="",BorderSizePixel=0}, row)
                     round(button,4)
-                    local control={Value=colors[1]}
+                    local control={Value=colors[1],Kind="Colorpicker"}
                     function control:SetColor(c)
                         self.Value=c; button.BackgroundColor3=c
                         if p.Callback then p.Callback(c) end
@@ -339,7 +341,30 @@ function UI:Window(settings)
                     waitingForMenuKey=true
                     menuKeyLabel.Text="Press a key..."
                 end)
-                section:Button({Name="Exit panel",Callback=function() win:Unload() end})
+                section:Header({Name="Config profiles"})
+                local nameRow,nameCaption=line(section.body,"Profile name",32)
+                nameCaption.Size=UDim2.new(0.38,0,1,0)
+                local nameBox=make("TextBox",{Size=UDim2.new(0.58,0,0,27),Position=UDim2.new(0.42,0,0.5,-13),BackgroundColor3=Color3.fromRGB(43,46,53),Text="default",PlaceholderText="Enter a name",TextColor3=theme.text,PlaceholderColor3=theme.muted,TextSize=12,Font=Enum.Font.SourceSans,ClearTextOnFocus=false,BorderSizePixel=0},nameRow)
+                round(nameBox,5)
+                local function report(ok,message)
+                    win:Notify({Title=ok and "Config" or "Config error",Description=message,Lifetime=3})
+                end
+                section:Button({Name="Save profile",Callback=function()
+                    local ok,message=UI:SaveConfig(nameBox.Text)
+                    report(ok,message)
+                end})
+                section:Button({Name="Load profile",Callback=function()
+                    local ok,message=UI:LoadConfig(nameBox.Text)
+                    report(ok,message)
+                end})
+                section:Button({Name="Set as auto load",Callback=function()
+                    local ok,message=UI:SetAutoLoad(nameBox.Text)
+                    report(ok,message)
+                end})
+                section:Button({Name="Delete profile",Callback=function()
+                    local ok,message=UI:DeleteConfig(nameBox.Text)
+                    report(ok,message)
+                end})
                 return section
             end
             table.insert(win.tabs,tab)
@@ -360,7 +385,86 @@ function UI:Window(settings)
     end
     return win
 end
-function UI:SetFolder(folder) self.Folder=folder end
-function UI:LoadAutoLoadConfig() end
+local function safeProfileName(name)
+    name=tostring(name or ""):gsub("[^%w_%- ]",""):gsub("^%s+",""):gsub("%s+$","")
+    if name=="" then return nil end
+    return name
+end
+local function configFolder()
+    return tostring(UI.Folder or "Rezolve")
+end
+local function ensureConfigFolder()
+    if type(makefolder)=="function" and type(isfolder)=="function" then
+        local folder=configFolder()
+        if not isfolder(folder) then makefolder(folder) end
+    end
+end
+function UI:SetFolder(folder)
+    self.Folder=safeProfileName(folder) or "Rezolve"
+    pcall(ensureConfigFolder)
+end
+function UI:SaveConfig(name)
+    name=safeProfileName(name)
+    if not name then return false,"Enter a profile name." end
+    if type(writefile)~="function" then return false,"File saving is unavailable in this executor." end
+    local ok,result=pcall(function()
+        ensureConfigFolder()
+        local data={Options={}}
+        for flag,control in pairs(self.Options) do
+            local value=control.Value
+            if control.Kind=="Colorpicker" and typeof(value)=="Color3" then
+                value={R=value.R,G=value.G,B=value.B}
+            end
+            data.Options[flag]=value
+        end
+        writefile(configFolder().."/"..name..".json",HttpService:JSONEncode(data))
+    end)
+    return ok,ok and ("Saved "..name..".") or tostring(result)
+end
+function UI:LoadConfig(name)
+    name=safeProfileName(name)
+    if not name then return false,"Enter a profile name." end
+    if type(readfile)~="function" then return false,"File loading is unavailable in this executor." end
+    local ok,result=pcall(function()
+        local data=HttpService:JSONDecode(readfile(configFolder().."/"..name..".json"))
+        for flag,value in pairs(data.Options or {}) do
+            local control=self.Options[flag]
+            if control then
+                if control.Kind=="Colorpicker" and type(value)=="table" then
+                    control:SetColor(Color3.new(value.R or 1,value.G or 1,value.B or 1))
+                elseif control.Kind=="Toggle" or control.Kind=="Slider" or control.Kind=="Dropdown" then
+                    control:SetValue(value)
+                end
+            end
+        end
+    end)
+    return ok,ok and ("Loaded "..name..".") or tostring(result)
+end
+function UI:SetAutoLoad(name)
+    name=safeProfileName(name)
+    if not name then return false,"Enter a profile name." end
+    if type(writefile)~="function" then return false,"File saving is unavailable in this executor." end
+    local ok,result=pcall(function()
+        ensureConfigFolder()
+        writefile(configFolder().."/autoload.txt",name)
+    end)
+    return ok,ok and (name.." will load next time.") or tostring(result)
+end
+function UI:DeleteConfig(name)
+    name=safeProfileName(name)
+    if not name then return false,"Enter a profile name." end
+    if type(delfile)~="function" then return false,"File deletion is unavailable in this executor." end
+    local ok,result=pcall(function() delfile(configFolder().."/"..name..".json") end)
+    return ok,ok and ("Deleted "..name..".") or tostring(result)
+end
+function UI:LoadAutoLoadConfig()
+    if type(readfile)~="function" then return false,"File loading is unavailable in this executor." end
+    local ok,loaded,message=pcall(function()
+        local name=readfile(configFolder().."/autoload.txt")
+        return self:LoadConfig(name)
+    end)
+    if not ok then return false,tostring(loaded) end
+    return loaded,message
+end
 return UI
 
