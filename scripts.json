@@ -224,7 +224,7 @@
       "lastUpdated": "2026-11-06",
       "available": true,
       "description": "High-performance combat and utility hub for Blade Ball. Features a highly accurate Auto Parry with BAC bypass, Auto Spam, Unlock All Cosmetics, and a pixel-perfect Combined ESP.",
-      "loadstring": "loadstring(game:HttpGet('https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/blade.lua'))()",
+      "loadstring": "loadstring(game:HttpGet('https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/blade_mac.lua'))()",
       "tags": ["Combat", "ESP", "Utility", "Visuals"],
       "features": [
         "Auto Parry (Remote Event Hook / BAC Bypass)",
