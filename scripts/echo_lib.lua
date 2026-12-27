@@ -1,9 +1,10 @@
--- Compact dark/magenta UI inspired by the user-provided panel recording.
+-- Dark/magenta UI inspired by the user-provided panel recording.
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
 local localPlayer = Players.LocalPlayer
 local UI = {Options = {}}
-local theme = {bg = Color3.fromRGB(20,21,25), rail = Color3.fromRGB(8,9,11), card = Color3.fromRGB(10,11,14), pink = Color3.fromRGB(207,9,76), text = Color3.fromRGB(239,239,243), muted = Color3.fromRGB(157,157,166)}
+local theme = {bg = Color3.fromRGB(17,18,22), rail = Color3.fromRGB(9,10,13), card = Color3.fromRGB(25,26,32), pink = Color3.fromRGB(224,18,91), text = Color3.fromRGB(246,246,249), muted = Color3.fromRGB(164,165,175)}
 local function make(class, properties, parent)
     local object = Instance.new(class)
     for key, value in pairs(properties) do object[key] = value end
@@ -12,22 +13,23 @@ local function make(class, properties, parent)
 end
 local function round(object, radius) make("UICorner", {CornerRadius = UDim.new(0,radius or 3)}, object) end
 local function text(parent, value, size, color, bold)
-    return make("TextLabel", {BackgroundTransparency=1, BorderSizePixel=0, Text=value, TextSize=size or 10, TextColor3=color or theme.text, Font=bold and Enum.Font.GothamBold or Enum.Font.Gotham, TextXAlignment=Enum.TextXAlignment.Left}, parent)
+    return make("TextLabel", {BackgroundTransparency=1, BorderSizePixel=0, Text=value, TextSize=size or 13, TextColor3=color or theme.text, Font=bold and Enum.Font.GothamBold or Enum.Font.Gotham, TextXAlignment=Enum.TextXAlignment.Left}, parent)
 end
 local function sectionCard(column)
-    local outer = make("Frame", {Size=UDim2.new(1,-4,0,20), BackgroundColor3=theme.card, BorderSizePixel=0}, column)
-    round(outer)
-    make("UIListLayout", {Padding=UDim.new(0,1), SortOrder=Enum.SortOrder.LayoutOrder}, outer)
-    make("UIPadding", {PaddingLeft=UDim.new(0,5), PaddingRight=UDim.new(0,5), PaddingBottom=UDim.new(0,5)}, outer)
+    local outer = make("Frame", {Size=UDim2.new(1,-8,0,28), BackgroundColor3=theme.card, BorderSizePixel=0}, column)
+    round(outer,7)
+    make("UIStroke", {Color=Color3.fromRGB(48,49,58),Transparency=0.25,Thickness=1}, outer)
+    make("UIListLayout", {Padding=UDim.new(0,3), SortOrder=Enum.SortOrder.LayoutOrder}, outer)
+    make("UIPadding", {PaddingLeft=UDim.new(0,13), PaddingRight=UDim.new(0,13), PaddingTop=UDim.new(0,7), PaddingBottom=UDim.new(0,9)}, outer)
     local layout = outer:FindFirstChildOfClass("UIListLayout")
     layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-        outer.Size = UDim2.new(1,-4,0,layout.AbsoluteContentSize.Y+5)
+        outer.Size = UDim2.new(1,-8,0,layout.AbsoluteContentSize.Y+16)
     end)
     return outer
 end
 local function line(parent, value, height)
-    local row = make("Frame", {Size=UDim2.new(1,0,0,height or 17), BackgroundTransparency=1}, parent)
-    local caption = text(row,value,9)
+    local row = make("Frame", {Size=UDim2.new(1,0,0,height or 29), BackgroundTransparency=1}, parent)
+    local caption = text(row,value,12)
     caption.Size = UDim2.new(0.7,0,1,0)
     return row, caption
 end
@@ -36,14 +38,25 @@ function UI:Window(settings)
     local host = (gethui and gethui()) or localPlayer:WaitForChild("PlayerGui")
     local previous = host:FindFirstChild("BladeBallEchoPanel")
     if previous then previous:Destroy() end
+    local oldBlur = Lighting:FindFirstChild("BladeBallEchoBlur")
+    if oldBlur then oldBlur:Destroy() end
     local gui = make("ScreenGui", {Name="BladeBallEchoPanel",ResetOnSpawn=false,IgnoreGuiInset=true,DisplayOrder=1000}, host)
-    local shell = make("Frame", {Size=UDim2.fromOffset(430,230),Position=UDim2.new(0.5,-215,0.5,-115),BackgroundTransparency=1}, gui)
-    local rail = make("Frame", {Size=UDim2.fromOffset(30,230),BackgroundColor3=theme.rail,BorderSizePixel=0}, shell)
-    round(rail)
-    local panel = make("Frame", {Size=UDim2.fromOffset(398,230),Position=UDim2.fromOffset(32,0),BackgroundColor3=theme.bg,BackgroundTransparency=0.07,BorderSizePixel=0}, shell)
-    round(panel)
-    local drag = make("TextButton", {Size=UDim2.new(1,0,0,13),BackgroundTransparency=1,Text="",ZIndex=5}, panel)
-    local win = {gui=gui,shell=shell,panel=panel,rail=rail,tabs={},unloadCallbacks={}}
+    local shell = make("Frame", {Size=UDim2.fromOffset(780,490),Position=UDim2.new(0.5,-390,0.5,-245),BackgroundTransparency=1}, gui)
+    local scale = make("UIScale", {Scale=1}, shell)
+    local function fit()
+        local viewport=workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280,720)
+        scale.Scale=math.min(1,(viewport.X-32)/780,(viewport.Y-40)/490)
+    end
+    fit()
+    if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit) end
+    local rail = make("Frame", {Size=UDim2.fromOffset(54,490),BackgroundColor3=theme.rail,BorderSizePixel=0}, shell)
+    round(rail,8)
+    local panel = make("Frame", {Size=UDim2.fromOffset(720,490),Position=UDim2.fromOffset(60,0),BackgroundColor3=theme.bg,BackgroundTransparency=0.02,BorderSizePixel=0}, shell)
+    round(panel,8)
+    make("UIStroke",{Color=Color3.fromRGB(58,42,52),Thickness=1,Transparency=0.1},panel)
+    local drag = make("TextButton", {Size=UDim2.new(1,0,0,10),BackgroundTransparency=1,Text="",ZIndex=5}, panel)
+    local blur = make("BlurEffect", {Name="BladeBallEchoBlur",Size=6,Enabled=true}, Lighting)
+    local win = {gui=gui,shell=shell,panel=panel,rail=rail,blur=blur,tabs={},unloadCallbacks={}}
     local move, start, original = false
     drag.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 then move=true; start=input.Position; original=shell.Position end
@@ -56,52 +69,60 @@ function UI:Window(settings)
     end)
     UIS.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseButton1 then move=false end end)
     UIS.InputBegan:Connect(function(input,processed)
-        if not processed and input.KeyCode == Enum.KeyCode.RightShift then gui.Enabled=not gui.Enabled end
+        if not processed and input.KeyCode == Enum.KeyCode.RightShift then
+            gui.Enabled=not gui.Enabled
+            blur.Enabled=gui.Enabled
+        end
     end)
     local collapsed=false
-    local collapse=make("TextButton", {Size=UDim2.fromOffset(24,22),Position=UDim2.new(0,3,1,-27),BackgroundColor3=theme.rail,Text="◉",TextColor3=theme.pink,TextSize=15,BorderSizePixel=0}, rail)
+    local collapse=make("TextButton", {Size=UDim2.fromOffset(38,34),Position=UDim2.new(0,8,1,-44),BackgroundColor3=theme.rail,Text="◉",TextColor3=theme.pink,TextSize=20,BorderSizePixel=0}, rail)
     collapse.MouseButton1Click:Connect(function()
         collapsed=not collapsed
         panel.Visible=not collapsed
-        shell.Size=collapsed and UDim2.fromOffset(30,230) or UDim2.fromOffset(430,230)
+        blur.Enabled=not collapsed
+        shell.Size=collapsed and UDim2.fromOffset(54,490) or UDim2.fromOffset(780,490)
     end)
     function win:TabGroup()
         local group={}
         function group:Tab(properties)
             local index=#win.tabs+1
             local name=properties.Name or "Tab"
-            local icons={"★","▥","♟","✦","☷","⚙","●"}
-            local button=make("TextButton", {Size=UDim2.fromOffset(24,23),Position=UDim2.fromOffset(3,5+(index-1)*25),BackgroundColor3=theme.rail,Text=icons[index] or "•",TextColor3=index==1 and theme.pink or theme.text,TextSize=14,Font=Enum.Font.GothamBold,BorderSizePixel=0}, rail)
-            round(button)
-            local page=make("Frame", {Size=UDim2.new(1,-12,1,-12),Position=UDim2.fromOffset(6,6),BackgroundTransparency=1,Visible=index==1}, panel)
+            local icons={"rbxassetid://7734068321","rbxassetid://7733674319","rbxassetid://7743871002","rbxassetid://7733964126","rbxassetid://7733799901","rbxassetid://7734053495","rbxassetid://7733964719"}
+            local button=make("TextButton", {Size=UDim2.fromOffset(38,38),Position=UDim2.fromOffset(8,16+(index-1)*52),BackgroundColor3=index==1 and Color3.fromRGB(54,21,37) or theme.rail,Text="",BorderSizePixel=0}, rail)
+            round(button,7)
+            local icon=make("ImageLabel",{Name="Icon",Size=UDim2.fromOffset(19,19),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),BackgroundTransparency=1,Image=icons[index],ImageColor3=index==1 and theme.pink or theme.muted,ScaleType=Enum.ScaleType.Fit},button)
+            local page=make("Frame", {Size=UDim2.new(1,-28,1,-28),Position=UDim2.fromOffset(14,14),BackgroundTransparency=1,Visible=index==1}, panel)
             local columns={}
             for n, side in ipairs({"Left","Right"}) do
-                local col=make("ScrollingFrame", {Name=side,Size=UDim2.new(0.5,-3,1,0),Position=n==1 and UDim2.fromOffset(0,0) or UDim2.new(0.5,3,0,0),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=2,ScrollBarImageColor3=theme.pink,CanvasSize=UDim2.fromOffset(0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y}, page)
-                make("UIListLayout", {Padding=UDim.new(0,5),SortOrder=Enum.SortOrder.LayoutOrder}, col)
+                local col=make("ScrollingFrame", {Name=side,Size=UDim2.new(0.5,-5,1,0),Position=n==1 and UDim2.fromOffset(0,0) or UDim2.new(0.5,5,0,0),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=theme.pink,CanvasSize=UDim2.fromOffset(0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y}, page)
+                make("UIListLayout", {Padding=UDim.new(0,10),SortOrder=Enum.SortOrder.LayoutOrder}, col)
                 columns[side]=col
             end
             local tab={page=page,button=button,columns=columns,current=nil}
             function tab:Select()
                 for _, other in ipairs(win.tabs) do
                     other.page.Visible=other==self
-                    other.button.TextColor3=other==self and theme.pink or theme.text
+                    other.button.Icon.ImageColor3=other==self and theme.pink or theme.muted
                     other.button.BackgroundColor3=other==self and Color3.fromRGB(31,13,22) or theme.rail
                 end
             end
             button.MouseButton1Click:Connect(function() tab:Select() end)
             function tab:Section(props)
-                local body=sectionCard(columns[props.Side or "Left"])
+                local column=columns[props.Side or "Left"]
+                local body
                 local section={body=body}
                 function section:Header(p)
-                    local title=text(body,"◆  "..(p.Name or p.Text or "Section"),9,theme.text,true)
-                    title.Size=UDim2.new(1,0,0,17)
-                    local rule=make("Frame", {Size=UDim2.new(1,0,0,1),BackgroundColor3=theme.pink,BorderSizePixel=0}, body)
+                    body=sectionCard(column)
+                    self.body=body
+                    local title=text(body,"◆  "..(p.Name or p.Text or "Section"),12,theme.text,true)
+                    title.Size=UDim2.new(1,0,0,25)
+                    make("Frame", {Size=UDim2.new(1,0,0,2),BackgroundColor3=theme.pink,BorderSizePixel=0}, body)
                     return title
                 end
                 function section:Paragraph(p)
-                    local heading=text(body,p.Header or "",9,theme.text,true)
-                    heading.Size=UDim2.new(1,0,0,15)
-                    local content=text(body,p.Body or "",9,theme.muted)
+                    local heading=text(body,p.Header or "",12,theme.text,true)
+                    heading.Size=UDim2.new(1,0,0,22)
+                    local content=text(body,p.Body or "",11,theme.muted)
                     content.TextWrapped=true
                     content.AutomaticSize=Enum.AutomaticSize.Y
                     content.Size=UDim2.new(1,0,0,0)
@@ -110,13 +131,13 @@ function UI:Window(settings)
                 function section:Toggle(p,flag)
                     local row=line(body,p.Name)
                     local state=p.Default==true
-                    local button=make("TextButton", {Size=UDim2.fromOffset(11,11),Position=UDim2.new(1,-14,0.5,-5),BackgroundColor3=state and theme.pink or Color3.fromRGB(80,35,53),Text=state and "✓" or "",TextColor3=theme.text,TextSize=8,BorderSizePixel=0}, row)
-                    round(button,2)
+                    local button=make("TextButton", {Size=UDim2.fromOffset(28,16),Position=UDim2.new(1,-30,0.5,-8),BackgroundColor3=state and theme.pink or Color3.fromRGB(72,49,60),Text=state and "●" or "○",TextColor3=theme.text,TextSize=12,BorderSizePixel=0}, row)
+                    round(button,8)
                     local control={Value=state}
                     function control:SetValue(v)
                         self.Value=v==true
                         button.BackgroundColor3=self.Value and theme.pink or Color3.fromRGB(80,35,53)
-                        button.Text=self.Value and "✓" or ""
+                        button.Text=self.Value and "●" or "○"
                         if p.Callback then p.Callback(self.Value) end
                     end
                     button.MouseButton1Click:Connect(function() control:SetValue(not control.Value) end)
@@ -135,7 +156,7 @@ function UI:Window(settings)
                     local choices=p.Options or {}
                     local index=type(p.Default)=="number" and p.Default or 1
                     index=math.clamp(index,1,math.max(#choices,1))
-                    local button=make("TextButton", {Size=UDim2.new(0.45,0,1,0),Position=UDim2.new(0.55,0,0,0),BackgroundTransparency=1,Text=tostring(choices[index] or "").."  ‹",TextColor3=theme.muted,TextSize=8,TextXAlignment=Enum.TextXAlignment.Right,Font=Enum.Font.Gotham}, row)
+                    local button=make("TextButton", {Size=UDim2.new(0.45,0,1,0),Position=UDim2.new(0.55,0,0,0),BackgroundTransparency=1,Text=tostring(choices[index] or "").."  ‹",TextColor3=theme.muted,TextSize=11,TextXAlignment=Enum.TextXAlignment.Right,Font=Enum.Font.Gotham}, row)
                     local control={Value=choices[index]}
                     function control:SetValue(v)
                         local found=table.find(choices,v)
@@ -153,13 +174,14 @@ function UI:Window(settings)
                     caption.Size=UDim2.new(0.45,0,1,0)
                     local min,max=p.Minimum or 0,p.Maximum or 100
                     local initial=p.Default or min
-                    local value=text(row,tostring(initial),8,theme.muted)
+                    local value=text(row,tostring(initial),11,theme.muted)
                     value.Size=UDim2.new(0.17,0,1,0)
                     value.Position=UDim2.new(0.45,0,0,0)
-                    local track=make("Frame", {Size=UDim2.new(0.31,0,0,2),Position=UDim2.new(0.66,0,0.5,-1),BackgroundColor3=Color3.fromRGB(84,39,55),BorderSizePixel=0}, row)
+                    local track=make("Frame", {Size=UDim2.new(0.31,0,0,4),Position=UDim2.new(0.66,0,0.5,-2),BackgroundColor3=Color3.fromRGB(84,39,55),BorderSizePixel=0}, row)
+                    round(track,2)
                     local fill=make("Frame", {Size=UDim2.new((initial-min)/(max-min),0,1,0),BackgroundColor3=theme.pink,BorderSizePixel=0}, track)
-                    local knob=make("Frame", {Size=UDim2.fromOffset(6,6),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new((initial-min)/(max-min),0,0.5,0),BackgroundColor3=theme.text,BorderSizePixel=0}, track)
-                    round(knob,3)
+                    local knob=make("Frame", {Size=UDim2.fromOffset(10,10),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new((initial-min)/(max-min),0,0.5,0),BackgroundColor3=theme.text,BorderSizePixel=0}, track)
+                    round(knob,5)
                     local control={Value=initial}
                     function control:SetValue(v)
                         v=math.clamp(v,min,max)
@@ -185,8 +207,8 @@ function UI:Window(settings)
                     local row=line(body,p.Name)
                     local colors={p.Default or theme.pink,Color3.fromRGB(255,255,255),Color3.fromRGB(0,255,200),Color3.fromRGB(255,170,0),Color3.fromRGB(108,96,255)}
                     local index=1
-                    local button=make("TextButton", {Size=UDim2.fromOffset(20,11),Position=UDim2.new(1,-23,0.5,-5),BackgroundColor3=colors[1],Text="",BorderSizePixel=0}, row)
-                    round(button,2)
+                    local button=make("TextButton", {Size=UDim2.fromOffset(32,18),Position=UDim2.new(1,-34,0.5,-9),BackgroundColor3=colors[1],Text="",BorderSizePixel=0}, row)
+                    round(button,4)
                     local control={Value=colors[1]}
                     function control:SetColor(c)
                         self.Value=c; button.BackgroundColor3=c
@@ -218,6 +240,7 @@ function UI:Window(settings)
     function win:onUnloaded(callback) table.insert(self.unloadCallbacks,callback) end
     function win:Unload()
         for _,callback in ipairs(self.unloadCallbacks) do pcall(callback) end
+        blur:Destroy()
         gui:Destroy()
     end
     return win
