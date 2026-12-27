@@ -1,5 +1,5 @@
 local BB_Mac = loadstring(game:HttpGet("https://github.com/biggaboy212/Maclib/releases/latest/download/maclib.txt"))()
-local BB_Version = "1.1.58"
+local BB_Version = "1.1.59-maclib"
 local BB_UIVersion = "MacLib"
 local BB_Window
 
@@ -570,8 +570,16 @@ function BB_AutoParry.start()
             if BB_System.__config.__detections.__timehole and BB_System.__properties.__timehole_active then continue end
             if BB_System.__config.__detections.__slashesoffury and BB_System.__properties.__slashesoffury_active then continue end
             if ballTarget == BB_LocalPlayer.Name and distance <= parryAccuracy then
-                if getgenv().AutoParryMode == "Keypress" then BB_Parry.keypress()
-                else BB_Parry.execute_action() end
+                local ok, err = pcall(function()
+                    if getgenv().AutoParryMode == "Keypress" then
+                        BB_Parry.keypress()
+                    else
+                        BB_Parry.execute_action()
+                    end
+                end)
+                if not ok then
+                    warn("Blade Ball Hub parry error: " .. tostring(err))
+                end
                 BB_System.__properties.__parried = true
             end
             local lastParrys = tick()
@@ -591,6 +599,7 @@ end
 
 local BB_AutoSpam = {}
 
+
 local function BB_GetEntityProperties()
     BB_GetClosest()
     if not BB_ClosestEntity or not BB_LocalPlayer.Character or not BB_LocalPlayer.Character.PrimaryPart or not BB_ClosestEntity.PrimaryPart then return false end
@@ -599,7 +608,6 @@ local function BB_GetEntityProperties()
     local entityDistance = (BB_LocalPlayer.Character.PrimaryPart.Position - BB_ClosestEntity.PrimaryPart.Position).Magnitude
     return {Velocity = entityVelocity, Direction = entityDirection, Distance = entityDistance}
 end
-
 
 local function BB_GetBallProperties()
     local ball = BB_Ball.get()
@@ -893,6 +901,7 @@ local function BB_UnlockAllCosmetics(state)
             end
         end
 
+
         pcall(function()
             local Shared = require(BB_ReplicatedStorage.Shared.Inventory.Shared)
             BB_OriginalFindItems = hookfunction(Shared.FindItems, function(arg, arg2, arg3, arg4, arg5)
@@ -900,7 +909,6 @@ local function BB_UnlockAllCosmetics(state)
                 if string.find(tostring(arg3), "Abilit", 1, true) then
                     if ok then return result end
                     return {}
-
                 end
                 if ok and type(result) == "table" and #result > 0 then return result end
                 if arg4 ~= nil then return { arg4 } end
@@ -1193,6 +1201,7 @@ local function BB_RenderCombinedESP()
 end
 
 BB_Players.PlayerAdded:Connect(function(plr)
+
     plr.CharacterAdded:Connect(function()
         if BB_CombinedBillboards[plr] then pcall(function() BB_CombinedBillboards[plr]:Destroy() end) BB_CombinedBillboards[plr] = nil end
     end)
@@ -1201,7 +1210,6 @@ end)
 for _, plr in ipairs(BB_Players:GetPlayers()) do
     plr.CharacterAdded:Connect(function()
         if BB_CombinedBillboards[plr] then pcall(function() BB_CombinedBillboards[plr]:Destroy() end) BB_CombinedBillboards[plr] = nil end
-
     end)
 end
 
@@ -1487,4 +1495,6 @@ BB_AutoParry.start()
 BB_AutoSpam.start()
 
 BB_Window:Notify({ Title = "Blade Ball Hub", Description = "Loaded v" .. BB_Version, Lifetime = 3 })
+
+
 
