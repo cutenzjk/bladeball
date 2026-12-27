@@ -1,6 +1,7 @@
 -- Rezolve panel.
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
 local localPlayer = Players.LocalPlayer
@@ -86,6 +87,10 @@ function UI:Window(settings)
     local menuKeyLabel
     local startPointer=nil
     local startRect=nil
+    local function guiPoint(position)
+        local inset=GuiService:GetGuiInset()
+        return Vector2.new(position.X-inset.X,position.Y-inset.Y)
+    end
     local function resizeTo(pointer)
         if not resizing or not startPointer or not startRect then return end
         local dx=pointer.X-startPointer.X
@@ -111,7 +116,7 @@ function UI:Window(settings)
         handle.InputBegan:Connect(function(input)
             if input.UserInputType==Enum.UserInputType.MouseButton1 then
                 resizing=id
-                startPointer=input.Position
+                startPointer=guiPoint(input.Position)
                 local pos,size=shell.AbsolutePosition,shell.AbsoluteSize
                 startRect={pos.X,pos.Y,pos.X+size.X,pos.Y+size.Y}
             end
@@ -119,7 +124,7 @@ function UI:Window(settings)
     end
     UIS.InputChanged:Connect(function(input)
         if input.UserInputType==Enum.UserInputType.MouseMovement then
-            if resizing then resizeTo(input.Position) end
+            if resizing then resizeTo(guiPoint(input.Position)) end
         end
     end)
     UIS.InputEnded:Connect(function(input)
