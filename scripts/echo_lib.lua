@@ -298,7 +298,7 @@ function UI:Window(settings)
             end
             function tab:InsertConfigSection(side)
                 local section=self:Section({Side=side or "Right"})
-                section:Header({Name="Configuration"})
+                section:Header({Name="Menu hotkey"})
                 local row,caption=line(section.body,"Menu toggle key",34)
                 caption.Size=UDim2.new(0.55,0,1,0)
                 menuKeyLabel=make("TextButton",{Size=UDim2.new(0.42,0,0,27),Position=UDim2.new(0.58,0,0.5,-13),BackgroundColor3=Color3.fromRGB(43,46,53),Text=menuKey.Name,TextColor3=theme.text,TextSize=11,Font=Enum.Font.GothamMedium,AutoButtonColor=true,BorderSizePixel=0},row)
@@ -307,7 +307,6 @@ function UI:Window(settings)
                     waitingForMenuKey=true
                     menuKeyLabel.Text="Press a key..."
                 end)
-                section:Paragraph({Header="Session settings",Body="Controls reset when the script is restarted."})
                 section:Button({Name="Exit panel",Callback=function() win:Unload() end})
                 return section
             end
