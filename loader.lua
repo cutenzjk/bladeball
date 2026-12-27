@@ -1,5 +1,5 @@
 -- scripts.dev universal loader
-local URL = "https://raw.githubusercontent.com/akiradv/scriptsroblox/main/scripts.json"
+local URL = "https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts.json"
 local ID = game.PlaceId
 local UNIVERSE_ID = game.GameId
 local RequestURL = URL .. "?t=" .. tostring(tick())
