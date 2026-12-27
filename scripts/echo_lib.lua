@@ -202,6 +202,7 @@ function UI:Window(settings)
                 local section=self:Section({Side=side or "Right"})
                 section:Header({Name="Configuration"})
                 section:Paragraph({Header="Session settings",Body="Controls reset when the script is restarted."})
+                section:Button({Name="Exit panel",Callback=function() win:Unload() end})
                 return section
             end
             table.insert(win.tabs,tab)
