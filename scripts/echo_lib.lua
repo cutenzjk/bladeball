@@ -238,16 +238,51 @@ function UI:Window(settings)
                     local choices=p.Options or {}
                     local index=type(p.Default)=="number" and p.Default or 1
                     index=math.clamp(index,1,math.max(#choices,1))
-                    local button=make("TextButton", {Size=UDim2.new(0.45,0,1,0),Position=UDim2.new(0.55,0,0,0),BackgroundTransparency=1,Text=tostring(choices[index] or "").."  ‹",TextColor3=theme.muted,TextSize=11,TextXAlignment=Enum.TextXAlignment.Right,Font=Enum.Font.Gotham}, row)
+                    local button=make("TextButton", {Size=UDim2.new(0.45,0,1,0),Position=UDim2.new(0.55,0,0,0),BackgroundTransparency=1,Text=tostring(choices[index] or "").."  ▾",TextColor3=theme.muted,TextSize=11,TextXAlignment=Enum.TextXAlignment.Right,Font=Enum.Font.GothamMedium}, row)
                     local control={Value=choices[index]}
+                    local popup=nil
+                    local outsideConnection=nil
+                    local function closePopup()
+                        if outsideConnection then outsideConnection:Disconnect(); outsideConnection=nil end
+                        if popup then popup:Destroy(); popup=nil end
+                        button.Text=tostring(control.Value or "").."  ▾"
+                    end
                     function control:SetValue(v)
                         local found=table.find(choices,v)
                         if found then index=found else return end
                         self.Value=choices[index]
-                        button.Text=tostring(self.Value).."  ‹"
+                        closePopup()
                         if p.Callback then p.Callback(self.Value) end
                     end
-                    button.MouseButton1Click:Connect(function() if #choices>0 then control:SetValue(choices[index%#choices+1]) end end)
+                    button.MouseButton1Click:Connect(function()
+                        if popup then closePopup(); return end
+                        if #choices==0 then return end
+                        local pos=button.AbsolutePosition
+                        local size=button.AbsoluteSize
+                        local view=workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280,720)
+                        local popupHeight=math.min(#choices*28,168)
+                        local y=pos.Y+size.Y
+                        if y+popupHeight>view.Y-8 then y=math.max(8,pos.Y-popupHeight) end
+                        popup=make("ScrollingFrame",{Name="DropdownOptions",Position=UDim2.fromOffset(pos.X,y),Size=UDim2.fromOffset(math.max(size.X,150),popupHeight),BackgroundColor3=theme.card,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=theme.orange,CanvasSize=UDim2.fromOffset(0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,ZIndex=50},gui)
+                        round(popup,6)
+                        make("UIStroke",{Color=Color3.fromRGB(66,70,78),Thickness=1,Transparency=0.15},popup)
+                        make("UIListLayout",{Padding=UDim.new(0,2),SortOrder=Enum.SortOrder.LayoutOrder},popup)
+                        make("UIPadding",{PaddingTop=UDim.new(0,4),PaddingBottom=UDim.new(0,4),PaddingLeft=UDim.new(0,4),PaddingRight=UDim.new(0,4)},popup)
+                        for optionIndex,option in ipairs(choices) do
+                            local selected=optionIndex==index
+                            local item=make("TextButton",{Size=UDim2.new(1,-8,0,26),BackgroundColor3=selected and Color3.fromRGB(64,39,21) or theme.card,Text=tostring(option),TextColor3=selected and theme.orange or theme.text,TextSize=11,TextXAlignment=Enum.TextXAlignment.Left,Font=Enum.Font.GothamMedium,AutoButtonColor=true,BorderSizePixel=0,LayoutOrder=optionIndex,ZIndex=51},popup)
+                            make("UIPadding",{PaddingLeft=UDim.new(0,8)},item)
+                            round(item,4)
+                            item.MouseButton1Click:Connect(function() control:SetValue(option) end)
+                        end
+                        outsideConnection=UIS.InputBegan:Connect(function(input)
+                            if input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
+                            local point=guiPoint(input.Position)
+                            local ppos,psize=popup.AbsolutePosition,popup.AbsoluteSize
+                            if point.X<ppos.X or point.X>ppos.X+psize.X or point.Y<ppos.Y or point.Y>ppos.Y+psize.Y then closePopup() end
+                        end)
+                        button.Text=tostring(control.Value or "").."  ▴"
+                    end)
                     if flag then UI.Options[flag]=control end
                     return control
                 end
