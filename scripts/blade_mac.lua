@@ -1365,7 +1365,6 @@ local BB_Tabs = {
     Player = BB_TabGroup:Tab({ Name = "Player", Image = "rbxassetid://18824531983" }),
     Server = BB_TabGroup:Tab({ Name = "Server", Image = "rbxassetid://10734975914" }),
     Config = BB_TabGroup:Tab({ Name = "Settings", Image = "rbxassetid://10734971302" }),
-    Credits = BB_TabGroup:Tab({ Name = "Credits", Image = "rbxassetid://12148445197" }),
 }
 
 local BB_Sections = {
@@ -1374,7 +1373,6 @@ local BB_Sections = {
     Visual = BB_Tabs.Visual:Section({ Side = "Left" }),
     Player = BB_Tabs.Player:Section({ Side = "Left" }),
     Server = BB_Tabs.Server:Section({ Side = "Left" }),
-    Credits = BB_Tabs.Credits:Section({ Side = "Left" }),
 }
 
 BB_Sections.Main:Header({ Name = "Combat" })
@@ -1469,10 +1467,6 @@ end })
 
 BB_Mac:SetFolder("BladeBall")
 BB_Tabs.Config:InsertConfigSection("Left")
-BB_Sections.Credits:Header({ Name = "About" })
-BB_Sections.Credits:Paragraph({ Header = "Rezolve", Body = "Auto Parry, ESP and automation for Blade Ball." })
-BB_Sections.Credits:Paragraph({ Header = "Interface", Body = "Rezolve UI" })
-BB_Sections.Credits:Paragraph({ Header = "Credits", Body = "Open source community." })
 
 BB_Window:onUnloaded(function()
     if BB_AutoParry then BB_AutoParry.stop() end
