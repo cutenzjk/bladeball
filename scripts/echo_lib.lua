@@ -1,7 +1,8 @@
--- Dark/magenta UI inspired by the user-provided panel recording.
+-- Rezolve panel.
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
 local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
 local localPlayer = Players.LocalPlayer
 local UI = {Options = {}}
 local theme = {bg = Color3.fromRGB(16,18,22), rail = Color3.fromRGB(9,11,14), card = Color3.fromRGB(25,28,33), orange = Color3.fromRGB(255,132,34), text = Color3.fromRGB(246,247,249), muted = Color3.fromRGB(164,169,177)}
@@ -13,7 +14,7 @@ local function make(class, properties, parent)
 end
 local function round(object, radius) make("UICorner", {CornerRadius = UDim.new(0,radius or 3)}, object) end
 local function text(parent, value, size, color, bold)
-    return make("TextLabel", {BackgroundTransparency=1, BorderSizePixel=0, Text=value, TextSize=size or 13, TextColor3=color or theme.text, Font=bold and Enum.Font.GothamBold or Enum.Font.Gotham, TextXAlignment=Enum.TextXAlignment.Left}, parent)
+    return make("TextLabel", {BackgroundTransparency=1, BorderSizePixel=0, Text=value, TextSize=size or 13, TextColor3=color or theme.text, Font=bold and Enum.Font.GothamBold or Enum.Font.GothamMedium, TextXAlignment=Enum.TextXAlignment.Left}, parent)
 end
 local function sectionCard(column)
     local outer = make("Frame", {Size=UDim2.new(1,-8,0,28), BackgroundColor3=theme.card, BorderSizePixel=0}, column)
@@ -49,9 +50,9 @@ function UI:Window(settings)
     end
     fit()
     if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit) end
-    local rail = make("Frame", {Size=UDim2.fromOffset(54,490),BackgroundColor3=theme.rail,BorderSizePixel=0}, shell)
+    local rail = make("Frame", {Size=UDim2.new(0,54,1,0),BackgroundColor3=theme.rail,BorderSizePixel=0}, shell)
     round(rail,8)
-    local panel = make("Frame", {Size=UDim2.fromOffset(720,490),Position=UDim2.fromOffset(60,0),BackgroundColor3=theme.bg,BackgroundTransparency=0.02,BorderSizePixel=0}, shell)
+    local panel = make("Frame", {Size=UDim2.new(1,-60,1,0),Position=UDim2.fromOffset(60,0),BackgroundColor3=theme.bg,BackgroundTransparency=0.02,BorderSizePixel=0}, shell)
     round(panel,8)
     make("UIStroke",{Color=Color3.fromRGB(58,42,52),Thickness=1,Transparency=0.1},panel)
     local brand=text(panel,"REZOLVE",17,theme.text,true)
@@ -60,10 +61,13 @@ function UI:Window(settings)
     round(mark,2)
     local subtitle=text(panel,"BLADE BALL  /  CONTROL CENTER",10,theme.muted,true)
     subtitle.Size=UDim2.fromOffset(260,20); subtitle.Position=UDim2.fromOffset(144,13)
+    local version=text(panel,"v"..tostring(settings.Version or "1.1.62-rezolve"),10,theme.muted)
+    version.Size=UDim2.fromOffset(130,20); version.Position=UDim2.new(0,15,1,-23)
     make("Frame",{Size=UDim2.new(1,-28,0,1),Position=UDim2.fromOffset(14,44),BackgroundColor3=Color3.fromRGB(52,57,65),BorderSizePixel=0},panel)
     local drag = make("TextButton", {Size=UDim2.new(1,0,0,47),BackgroundTransparency=1,Text="",ZIndex=5}, panel)
     local blur = make("BlurEffect", {Name="RezolveBlur",Size=8,Enabled=true}, Lighting)
     local win = {gui=gui,shell=shell,panel=panel,rail=rail,blur=blur,tabs={},unloadCallbacks={}}
+    local fullSize = shell.Size
     local move, start, original = false
     drag.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 then move=true; start=input.Position; original=shell.Position end
@@ -75,10 +79,76 @@ function UI:Window(settings)
         end
     end)
     UIS.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseButton1 then move=false end end)
+    local resizeCursor=make("TextLabel",{Size=UDim2.fromOffset(28,28),BackgroundTransparency=1,Text="⤢",TextColor3=theme.orange,TextSize=23,Font=Enum.Font.GothamBold,Visible=false,ZIndex=30},gui)
+    local resizing=nil
+    local hovered=nil
+    local startPointer=nil
+    local startRect=nil
+    local mouseWasEnabled=true
+    local function cursorActive(active,diagonal)
+        if active and not resizeCursor.Visible then
+            mouseWasEnabled=UIS.MouseIconEnabled
+            UIS.MouseIconEnabled=false
+        elseif not active and resizeCursor.Visible then
+            UIS.MouseIconEnabled=mouseWasEnabled
+        end
+        resizeCursor.Visible=active
+        if diagonal then resizeCursor.Text=diagonal=="nwse" and "⤡" or "⤢" end
+    end
+    local function resizeTo(pointer)
+        if not resizing or not startPointer or not startRect then return end
+        local dx=pointer.X-startPointer.X
+        local dy=pointer.Y-startPointer.Y
+        local left,top,right,bottom=startRect[1],startRect[2],startRect[3],startRect[4]
+        if resizing:find("W") then left=left+dx else right=right+dx end
+        if resizing:find("N") then top=top+dy else bottom=bottom+dy end
+        local factor=scale.Scale
+        local minW,minH=520*factor,340*factor
+        local viewport=workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280,720)
+        local maxW,maxH=viewport.X-18,viewport.Y-18
+        if right-left<minW then if resizing:find("W") then left=right-minW else right=left+minW end end
+        if bottom-top<minH then if resizing:find("N") then top=bottom-minH else bottom=top+minH end end
+        if right-left>maxW then if resizing:find("W") then left=right-maxW else right=left+maxW end end
+        if bottom-top>maxH then if resizing:find("N") then top=bottom-maxH else bottom=top+maxH end end
+        shell.Size=UDim2.fromOffset((right-left)/factor,(bottom-top)/factor)
+        shell.Position=UDim2.fromOffset((left+right)/2,(top+bottom)/2)
+        fullSize=shell.Size
+    end
+    for _,spec in ipairs({{"NW",0,0,"nwse"},{"NE",1,0,"nesw"},{"SW",0,1,"nesw"},{"SE",1,1,"nwse"}}) do
+        local id,x,y,diagonal=spec[1],spec[2],spec[3],spec[4]
+        local handle=make("TextButton",{Name="Resize"..id,Size=UDim2.fromOffset(26,26),AnchorPoint=Vector2.new(x,y),Position=UDim2.fromScale(x,y),BackgroundTransparency=1,Text="",AutoButtonColor=false,ZIndex=20},shell)
+        handle.MouseEnter:Connect(function() hovered=id; cursorActive(true,diagonal) end)
+        handle.MouseLeave:Connect(function() if not resizing then hovered=nil; cursorActive(false) end end)
+        handle.InputBegan:Connect(function(input)
+            if input.UserInputType==Enum.UserInputType.MouseButton1 then
+                resizing=id
+                startPointer=input.Position
+                local pos,size=shell.AbsolutePosition,shell.AbsoluteSize
+                startRect={pos.X,pos.Y,pos.X+size.X,pos.Y+size.Y}
+                cursorActive(true,diagonal)
+            end
+        end)
+    end
+    UIS.InputChanged:Connect(function(input)
+        if input.UserInputType==Enum.UserInputType.MouseMovement then
+            if resizing then resizeTo(input.Position) end
+            if resizeCursor.Visible then
+                resizeCursor.Position=UDim2.fromOffset(input.Position.X+9,input.Position.Y+8)
+            end
+        end
+    end)
+    UIS.InputEnded:Connect(function(input)
+        if input.UserInputType==Enum.UserInputType.MouseButton1 and resizing then
+            resizing=nil
+            if not hovered then cursorActive(false) end
+        end
+    end)
     UIS.InputBegan:Connect(function(input,processed)
+        if not gui.Parent then return end
         if not processed and input.KeyCode == Enum.KeyCode.RightShift then
             gui.Enabled=not gui.Enabled
             blur.Enabled=gui.Enabled
+            if not gui.Enabled then cursorActive(false) end
         end
     end)
     local collapsed=false
@@ -87,17 +157,22 @@ function UI:Window(settings)
         collapsed=not collapsed
         panel.Visible=not collapsed
         blur.Enabled=not collapsed
-        shell.Size=collapsed and UDim2.fromOffset(54,490) or UDim2.fromOffset(780,490)
+        if not collapsed then shell.Size=fullSize end
     end)
     function win:TabGroup()
         local group={}
         function group:Tab(properties)
             local index=#win.tabs+1
             local name=properties.Name or "Tab"
-            local icons={"rbxassetid://7734068321","rbxassetid://7733674319","rbxassetid://7743871002","rbxassetid://7733964126","rbxassetid://7733799901","rbxassetid://7734053495","rbxassetid://7733964719"}
+            local icons={
+                Main="rbxassetid://7734056411", Curve="rbxassetid://7743872758",
+                Visual="rbxassetid://7733964126", Player="rbxassetid://7743871002",
+                Server="rbxassetid://7734053426", Config="rbxassetid://7734053495",
+                Credits="rbxassetid://7733964719"
+            }
             local button=make("TextButton", {Size=UDim2.fromOffset(38,38),Position=UDim2.fromOffset(8,16+(index-1)*52),BackgroundColor3=index==1 and Color3.fromRGB(64,39,21) or theme.rail,Text="",BorderSizePixel=0}, rail)
             round(button,7)
-            local icon=make("ImageLabel",{Name="Icon",Size=UDim2.fromOffset(19,19),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),BackgroundTransparency=1,Image=icons[index],ImageColor3=index==1 and theme.orange or theme.muted,ScaleType=Enum.ScaleType.Fit},button)
+            local icon=make("ImageLabel",{Name="Icon",Size=UDim2.fromOffset(19,19),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),BackgroundTransparency=1,Image=icons[name] or properties.Image or icons.Main,ImageColor3=index==1 and theme.orange or theme.muted,ScaleType=Enum.ScaleType.Fit},button)
             local page=make("Frame", {Size=UDim2.new(1,-28,1,-66),Position=UDim2.fromOffset(14,52),BackgroundTransparency=1,Visible=index==1}, panel)
             local columns={}
             for n, side in ipairs({"Left","Right"}) do
@@ -136,15 +211,21 @@ function UI:Window(settings)
                     return content
                 end
                 function section:Toggle(p,flag)
-                    local row=line(body,p.Name)
+                    local row,caption=line(body,p.Name,36)
+                    caption.Size=UDim2.new(1,-62,1,0)
                     local state=p.Default==true
-                    local button=make("TextButton", {Size=UDim2.fromOffset(28,16),Position=UDim2.new(1,-30,0.5,-8),BackgroundColor3=state and theme.orange or Color3.fromRGB(77,59,45),Text=state and "●" or "○",TextColor3=theme.text,TextSize=12,BorderSizePixel=0}, row)
-                    round(button,8)
+                    local button=make("TextButton", {Size=UDim2.fromOffset(48,26),Position=UDim2.new(1,-50,0.5,-13),BackgroundColor3=state and theme.orange or Color3.fromRGB(69,73,81),Text="",AutoButtonColor=false,BorderSizePixel=0}, row)
+                    round(button,13)
+                    local knob=make("Frame",{Size=UDim2.fromOffset(20,20),Position=UDim2.fromOffset(state and 25 or 3,3),BackgroundColor3=theme.text,BorderSizePixel=0},button)
+                    round(knob,10)
+                    local pop=make("UIScale",{Scale=1},button)
                     local control={Value=state}
                     function control:SetValue(v)
                         self.Value=v==true
-                        button.BackgroundColor3=self.Value and theme.orange or Color3.fromRGB(77,59,45)
-                        button.Text=self.Value and "●" or "○"
+                        TweenService:Create(button,TweenInfo.new(0.18,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BackgroundColor3=self.Value and theme.orange or Color3.fromRGB(69,73,81)}):Play()
+                        TweenService:Create(knob,TweenInfo.new(0.26,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Position=UDim2.fromOffset(self.Value and 25 or 3,3)}):Play()
+                        pop.Scale=0.88
+                        TweenService:Create(pop,TweenInfo.new(0.26,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Scale=1}):Play()
                         if p.Callback then p.Callback(self.Value) end
                     end
                     button.MouseButton1Click:Connect(function() control:SetValue(not control.Value) end)
