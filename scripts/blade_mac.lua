@@ -1,5 +1,5 @@
-local BB_Mac = loadstring(game:HttpGet("https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/echo_lib.lua"))()
-local BB_Version = "1.1.63-rezolve"
+local BB_Mac = loadstring(game:HttpGet("https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/echo_lib.lua?v=1.1.64"))()
+local BB_Version = "1.1.64-rezolve"
 local BB_UIVersion = "Rezolve"
 local BB_Window
 
