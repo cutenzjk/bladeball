@@ -42,6 +42,7 @@ function UI:Window(settings)
     local oldBlur = Lighting:FindFirstChild("RezolveBlur")
     if oldBlur then oldBlur:Destroy() end
     local gui = make("ScreenGui", {Name="RezolvePanel",ResetOnSpawn=false,IgnoreGuiInset=true,DisplayOrder=1000}, host)
+    pcall(function() UIS.MouseIcon = "" end)
     local shell = make("Frame", {Size=UDim2.fromOffset(780,490),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),BackgroundTransparency=1}, gui)
     local scale = make("UIScale", {Scale=1}, shell)
     local function fit()
@@ -65,7 +66,7 @@ function UI:Window(settings)
     version.Size=UDim2.fromOffset(130,20); version.Position=UDim2.new(0,15,1,-23)
     make("Frame",{Size=UDim2.new(1,-28,0,1),Position=UDim2.fromOffset(14,44),BackgroundColor3=Color3.fromRGB(52,57,65),BorderSizePixel=0},panel)
     local drag = make("TextButton", {Size=UDim2.new(1,0,0,47),BackgroundTransparency=1,Text="",ZIndex=5}, panel)
-    local blur = make("BlurEffect", {Name="RezolveBlur",Size=8,Enabled=true}, Lighting)
+    local blur = make("BlurEffect", {Name="RezolveBlur",Size=4,Enabled=true}, Lighting)
     local win = {gui=gui,shell=shell,panel=panel,rail=rail,blur=blur,tabs={},unloadCallbacks={}}
     local fullSize = shell.Size
     local move, start, original = false
