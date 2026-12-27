@@ -1,6 +1,6 @@
 {
-  "website": "https://cutenzjk.github.io/bladeball",
-  "github": "https://github.com/cutenzjk/bladeball",
+  "website": "https://akiradv.github.io/scriptsroblox",
+  "github": "https://github.com/akiradv/scriptsroblox",
   "scripts": [
     {
       "id": "ftf",
@@ -12,7 +12,7 @@
       "lastUpdated": "2026-11-29",
       "available": true,
       "description": "Quality-of-life hub for Flee the Facility. Includes map and player ESPs, smart teleports, anti-fail minigame hack with hook/pulse fallback, anti-knockdown protection, hit/tie auras, beast camera, and a legit mode that mimics real player behavior.",
-      "loadstring": "loadstring(game:HttpGet('https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/ftfp.lua'))()",
+      "loadstring": "loadstring(game:HttpGet('https://akiradv.github.io/scriptsroblox/scripts/ftfp.lua'))()",
       "tags": ["ESP", "Teleport", "Utility", "Protection", "Combat"],
       "features": [
         "Player ESP (Beast / Survivor)",
@@ -58,7 +58,7 @@
       "lastUpdated": "2026-10-18",
       "available": true,
       "description": "Grinding and combat suite for Muscle Legends: auto train, auto kill with whitelist, god mode and 15+ teleports.",
-      "loadstring": "loadstring(game:HttpGet('https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/ml.lua'))()",
+      "loadstring": "loadstring(game:HttpGet('https://akiradv.github.io/scriptsroblox/scripts/ml.lua'))()",
       "tags": ["Farm", "Combat", "Teleport"],
       "features": [
         "Auto Train (all exercises)",
@@ -92,7 +92,7 @@
       "lastUpdated": "2026-12-11",
       "available": true,
       "description": "Combat, role detection and coin farming suite for Murder Mystery 2. Aim lock, silent aim, role ESP and an auto coin farm built to run quietly without tripping server checks.",
-      "loadstring": "loadstring(game:HttpGet('https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/mm2.lua'))()",
+      "loadstring": "loadstring(game:HttpGet('https://akiradv.github.io/scriptsroblox/scripts/mm2.lua'))()",
       "tags": ["Combat", "ESP", "Farm", "Movement"],
       "features": [
         "Aim Lock (smooth, FOV, bone selection)",
@@ -128,7 +128,7 @@
       "lastUpdated": "2026-12-10",
       "available": true,
       "description": "Aim and visual toolkit for Flick. Silent aim with wallcheck, trigger bot and a full ESP with skeleton, corners, health and a dedicated bot ESP for NPCs.",
-      "loadstring": "loadstring(game:HttpGet('https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/flick.lua'))()",
+      "loadstring": "loadstring(game:HttpGet('https://akiradv.github.io/scriptsroblox/scripts/flick.lua'))()",
       "tags": ["Combat", "ESP", "Visuals"],
       "features": [
         "Silent Aim (body part selection)",
@@ -160,7 +160,7 @@
       "lastUpdated": "2026-12-11",
       "available": true,
       "description": "Survival and utility suite for Piggy. Includes a clean ESP for players and items, teleport to exit, god mode, fly, noclip, and an auto-evade system.",
-      "loadstring": "loadstring(game:HttpGet('https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/pig.lua'))()",
+      "loadstring": "loadstring(game:HttpGet('https://akiradv.github.io/scriptsroblox/scripts/pig.lua'))()",
       "tags": ["ESP", "Teleport", "Movement", "Protection"],
       "features": [
         "Player ESP",
@@ -193,7 +193,7 @@
       "lastUpdated": "2026-10-30",
       "available": true,
       "description": "Visual and utility suite for Hide and Seek Extreme. Includes player/seeker ESP, credit farming, teleports, and movement modifiers.",
-      "loadstring": "loadstring(game:HttpGet('https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/hide.lua'))()",
+      "loadstring": "loadstring(game:HttpGet('https://akiradv.github.io/scriptsroblox/scripts/hide.lua'))()",
       "tags": ["ESP", "Teleport", "Hider", "Seeker"],
       "features": [
         "Player ESP (Red = IT)",
@@ -219,7 +219,7 @@
       "name": "Blade Ball Hub",
       "game": "Blade Ball",
       "placeId": 13772394625,
-      "version": "1.1.61-rezolve",
+      "version": "1.1.62-rezolve",
       "working": true,
       "lastUpdated": "2026-11-06",
       "available": true,
@@ -253,7 +253,7 @@
       "lastUpdated": "2026-12-05",
       "available": true,
       "description": "The ultimate grinding suite for Lumber Tycoon 2. Features an advanced Auto Farm, instant Auto Sell, Free Land, Max Expand, and Axe Dupe.",
-      "loadstring": "loadstring(game:HttpGet('https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/lt2.lua'))()",
+      "loadstring": "loadstring(game:HttpGet('https://akiradv.github.io/scriptsroblox/scripts/lt2.lua'))()",
       "tags": ["Farm", "Utility", "Teleport", "Dupe"],
       "features": [
         "Auto Farm (Advanced cutting and selling loop)",
@@ -280,7 +280,7 @@
       "lastUpdated": "2026-12-18",
       "available": true,
       "description": "Utility suite for Illegal Soccer. Infinite stamina, curved shots with manual priority and an optional near-goal range, Flick Shot that fakes one side and snaps to the opposite corner, goal ESP, instant auto dribble and a fully reworked Auto GK with barricade handling, emergency dives and redirect prediction.",
-      "loadstring": "loadstring(game:HttpGet('https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/illegal.lua'))()",
+      "loadstring": "loadstring(game:HttpGet('https://akiradv.github.io/scriptsroblox/scripts/illegal.lua'))()",
       "tags": ["Utility", "Combat", "Stamina", "Shooting", "Goalkeeper"],
       "features": [
         "Infinite Stamina (Native Bypass + Fallback)",
@@ -314,7 +314,7 @@
       "lastUpdated": "2026-12-03",
       "available": true,
       "description": "Utility suite for Tower of Hell. Features Kill Brick Immunity, Noclip, Infinite Jump, Finish Teleport, and visual mods for a stress-free climb.",
-      "loadstring": "loadstring(game:HttpGet('https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/toh.lua'))()",
+      "loadstring": "loadstring(game:HttpGet('https://akiradv.github.io/scriptsroblox/scripts/toh.lua'))()",
       "tags": ["Utility", "Movement", "Protection", "Visuals"],
       "features": [
         "Kill Brick Immunity",
@@ -342,7 +342,7 @@
       "lastUpdated": "2026-12-10",
       "available": true,
       "description": "Complete grinding and utility suite for Tap Simulator Reborn. Features smart auto hatch (x3/x8 batches, best affordable egg), auto trash remover by rarity, auto golden machine, auto rebirth, Discord webhook with secret announcer, and full movement/teleport toolkit.",
-      "loadstring": "loadstring(game:HttpGet('https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/tapreb.lua'))()",
+      "loadstring": "loadstring(game:HttpGet('https://akiradv.github.io/scriptsroblox/scripts/tapreb.lua'))()",
       "tags": ["Farm", "Movement", "Teleport", "Utility", "Webhook"],
       "features": [
         "Auto Tap",
@@ -376,7 +376,7 @@
       "lastUpdated": "2026-12-11",
       "available": true,
       "description": "Combat, visuals and quality-of-life suite for Prison Life. Silent aim with distance or crosshair targeting, hitbox expander with team filters, full player and vehicle ESP, automatic weapon sorting, an item giver, and fly/noclip with map teleports.",
-      "loadstring": "loadstring(game:HttpGet('https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/pl.lua'))()",
+      "loadstring": "loadstring(game:HttpGet('https://akiradv.github.io/scriptsroblox/scripts/pl.lua'))()",
       "tags": ["Combat", "ESP", "Movement", "Teleport", "Utility"],
       "features": [
         "Silent Aim (Distance / Crosshair targeting)",
@@ -423,7 +423,7 @@
       "lastUpdated": "2026-12-15",
       "available": true,
       "description": "Lightweight automation for OP NINJA (formerly OP Ninja Simulator). Auto swing at the game's own cooldown with legit and blatant modes, auto upgrade for sword, shuriken, class and realm using the real success rates and pity, plus live stats, ESP and visual tools.",
-      "loadstring": "loadstring(game:HttpGet('https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/opninja.lua'))()",
+      "loadstring": "loadstring(game:HttpGet('https://akiradv.github.io/scriptsroblox/scripts/opninja.lua'))()",
       "tags": ["Farm", "ESP", "Visuals", "Movement", "Utility"],
       "features": [
         "Auto Swing (Legit / Blatant)",
@@ -458,7 +458,7 @@
       "lastUpdated": "2026-12-19",
       "available": true,
       "description": "Morph menu for the Dave and Bambi roleplay game. Morph for every morph in game, then Morph+ for unlisted morphs, some of them being admin morphs.",
-      "loadstring": "loadstring(game:HttpGet('https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/dnbu.lua'))()",
+      "loadstring": "loadstring(game:HttpGet('https://akiradv.github.io/scriptsroblox/scripts/dnbu.lua'))()",
       "tags": ["Morph", "Roleplay", "Utility"],
       "features": [
         "Morph (every morph in game)",
@@ -478,7 +478,7 @@
       "lastUpdated": "2026-12-19",
       "available": true,
       "description": "Full automation suite for My Cookie Factory. Runs the stages in order while respecting the server's working lock, collects finished cookies, counters them to the table, refills dough, claims the Index rewards, buys upgrades, workers, restockers and new areas, plus a guarded auto rebirth and clean unload.",
-      "loadstring": "loadstring(game:HttpGet('https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/cf.lua'))()",
+      "loadstring": "loadstring(game:HttpGet('https://akiradv.github.io/scriptsroblox/scripts/cf.lua'))()",
       "tags": ["Farm", "Automation", "Upgrades", "Utility", "Movement"],
       "features": [
         "Auto Stages (in order, waits for the server handover)",
@@ -503,3 +503,4 @@
     "planned": ["99 Nights In the Forest", "Fisch" ,"Steal a Brainrot", "Rivals", "BedWars", "Fish It", "Volleyball Legends", "Dandy's World", "Project Slayers 2", "Pressure"]
   }
 }
+
