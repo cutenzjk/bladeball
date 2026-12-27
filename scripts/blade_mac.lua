@@ -1,5 +1,5 @@
 local BB_Mac = loadstring(game:HttpGet("https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/echo_lib.lua"))()
-local BB_Version = "1.1.61-rezolve"
+local BB_Version = "1.1.62-rezolve"
 local BB_UIVersion = "Rezolve"
 local BB_Window
 
@@ -298,7 +298,6 @@ end
 
 local function BB_UpdateRandomizedAccuracy()
     if not BB_System.__properties.__randomized_accuracy_enabled then return end
-
     local pingStr = BB_Stats.Network.ServerStatsItem["Data Ping"]:GetValueString()
     local ping = tonumber(pingStr:match("%d+")) or 0
     local newAccuracy
@@ -598,7 +597,6 @@ function BB_AutoParry.stop()
 end
 
 local BB_AutoSpam = {}
-
 
 local function BB_GetEntityProperties()
     BB_GetClosest()
@@ -901,7 +899,6 @@ local function BB_UnlockAllCosmetics(state)
             end
         end
 
-
         pcall(function()
             local Shared = require(BB_ReplicatedStorage.Shared.Inventory.Shared)
             BB_OriginalFindItems = hookfunction(Shared.FindItems, function(arg, arg2, arg3, arg4, arg5)
@@ -1201,7 +1198,6 @@ local function BB_RenderCombinedESP()
 end
 
 BB_Players.PlayerAdded:Connect(function(plr)
-
     plr.CharacterAdded:Connect(function()
         if BB_CombinedBillboards[plr] then pcall(function() BB_CombinedBillboards[plr]:Destroy() end) BB_CombinedBillboards[plr] = nil end
     end)
@@ -1356,7 +1352,7 @@ end)
 
 BB_Window = BB_Mac:Window({
     Title = "Rezolve",
-    Subtitle = "by AkiraDev | v" .. BB_Version,
+    Version = BB_Version,
     Size = UDim2.fromOffset(660, 560),
     AcrylicBlur = true,
 })
@@ -1381,8 +1377,6 @@ local BB_Sections = {
     Credits = BB_Tabs.Credits:Section({ Side = "Left" }),
 }
 
-BB_Sections.Main:Header({ Name = "Welcome" })
-BB_Sections.Main:Paragraph({ Header = "Rezolve", Body = "Version: v" .. BB_Version .. "\nDeveloper: AkiraDev" })
 BB_Sections.Main:Header({ Name = "Combat" })
 BB_Sections.Main:Toggle({ Name = "Auto Parry", Default = true, Callback = function(v)
     BB_System.__properties.__autoparry_enabled = v
@@ -1476,8 +1470,7 @@ end })
 BB_Mac:SetFolder("BladeBall")
 BB_Tabs.Config:InsertConfigSection("Left")
 BB_Sections.Credits:Header({ Name = "About" })
-BB_Sections.Credits:Paragraph({ Header = "Rezolve v" .. BB_Version, Body = "Auto Parry, ESP and automation for Blade Ball." })
-BB_Sections.Credits:Paragraph({ Header = "Developer", Body = "AkiraDev — github.com/akiradv" })
+BB_Sections.Credits:Paragraph({ Header = "Rezolve", Body = "Auto Parry, ESP and automation for Blade Ball." })
 BB_Sections.Credits:Paragraph({ Header = "Interface", Body = "Rezolve UI" })
 BB_Sections.Credits:Paragraph({ Header = "Credits", Body = "Open source community." })
 
@@ -1495,6 +1488,4 @@ BB_AutoParry.start()
 BB_AutoSpam.start()
 
 BB_Window:Notify({ Title = "Rezolve", Description = "Loaded v" .. BB_Version, Lifetime = 3 })
-
-
 
