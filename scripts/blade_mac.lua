@@ -298,6 +298,7 @@ end
 
 local function BB_UpdateRandomizedAccuracy()
     if not BB_System.__properties.__randomized_accuracy_enabled then return end
+
     local pingStr = BB_Stats.Network.ServerStatsItem["Data Ping"]:GetValueString()
     local ping = tonumber(pingStr:match("%d+")) or 0
     local newAccuracy
@@ -318,18 +319,26 @@ local BB_SwordCP = false
 local BB_AnimCache = {}
 
 local function BB_GetParryAnimation(swordName)
+    local collection = BB_SwordApi and BB_SwordApi.Collection
+    if not collection or not collection.GetChildren then
+        return nil
+    end
+
+    local defaultFolder = collection:FindFirstChild("Default")
+    local fallback = defaultFolder and (defaultFolder:FindFirstChild("GrabParry") or defaultFolder:FindFirstChild("Grab"))
+
     if not swordName or swordName == "" then
-        return BB_SwordApi and BB_SwordApi.Collection.Default:FindFirstChild("GrabParry")
+        return fallback
     end
     if BB_AnimCache[swordName] then return BB_AnimCache[swordName] end
     local ok, swordData = pcall(function()
         return BB_ReplicatedStorage.Shared.ReplicatedInstances.Swords.GetSword:Invoke(swordName)
     end)
     if not ok or not swordData or type(swordData) ~= "table" or not swordData.AnimationType then
-        BB_AnimCache[swordName] = BB_SwordApi.Collection.Default:FindFirstChild("GrabParry")
+        BB_AnimCache[swordName] = fallback
         return BB_AnimCache[swordName]
     end
-    for _, obj in pairs(BB_SwordApi.Collection:GetChildren()) do
+    for _, obj in pairs(collection:GetChildren()) do
         if obj.Name == swordData.AnimationType then
             local anim = obj:FindFirstChild("GrabParry") or obj:FindFirstChild("Grab")
             if anim then
@@ -338,7 +347,7 @@ local function BB_GetParryAnimation(swordName)
             end
         end
     end
-    BB_AnimCache[swordName] = BB_SwordApi.Collection.Default:FindFirstChild("GrabParry")
+    BB_AnimCache[swordName] = fallback
     return BB_AnimCache[swordName]
 end
 
@@ -590,6 +599,7 @@ end
 local function BB_SpamService(self)
     local ball = BB_Ball.get()
     local entity = BB_GetClosest()
+
     if not ball or not entity or not entity.PrimaryPart or not BB_LocalPlayer.Character or not BB_LocalPlayer.Character.PrimaryPart then return 0 end
     local velocity = ball.AssemblyLinearVelocity
     local speed = velocity.Magnitude
@@ -890,6 +900,7 @@ local function BB_UnlockAllCosmetics(state)
                             if shopItem and shopItem.OwnsItem and (shopItem.type == "Sword" or shopItem.type == "Explosion") then
                                 pcall(function()
                                     shopItem.OwnsItem:Set(true)
+
                                     shopItem.Section = "Owned"
                                     shopItem.ForceHide = false
                                 end)
@@ -1190,6 +1201,7 @@ BB_RunService.Heartbeat:Connect(function()
             else
                 if next(BB_CombinedBillboards) then
                     for plr, bb in pairs(BB_CombinedBillboards) do
+
                         if bb and bb.Parent then bb:Destroy() end
                     end
                     BB_CombinedBillboards = setmetatable({}, {__mode = "k"})
@@ -1461,5 +1473,4 @@ BB_AutoParry.start()
 BB_AutoSpam.start()
 
 BB_Window:Notify({ Title = "Blade Ball Hub", Description = "Loaded v" .. BB_Version, Lifetime = 3 })
-
 
