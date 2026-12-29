@@ -1,315 +1,224 @@
--- scripts.dev universal loader
-local URL = "https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts.json"
-local ID = game.PlaceId
-local UNIVERSE_ID = game.GameId
-local RequestURL = URL .. "?t=" .. tostring(tick())
-
-local RawHttpGet = game.HttpGet
-
-local function Fetch(url)
-    if RawHttpGet then
-        local ok, res = pcall(RawHttpGet, game, url)
-        if ok and type(res) == "string" and #res > 0 then
-            return res
-        end
-    end
-    local ok2, res2 = pcall(function() return game:HttpGet(url) end)
-    if ok2 and type(res2) == "string" and #res2 > 0 then
-        return res2
-    end
-    return nil
+-- nzjk hub - game picker (Roblox Luau)
+local env = getgenv and getgenv() or _G
+if type(env.NZJK_LOADER_UNLOAD) == "function" then
+    pcall(env.NZJK_LOADER_UNLOAD)
 end
 
-local raw = Fetch(RequestURL)
-if not raw or #raw == 0 then
-    warn("loader: failed to fetch scripts.json")
-    return
-end
-
-local scripts = nil
-pcall(function()
-    local data = game:GetService("HttpService"):JSONDecode(raw)
-    scripts = data.scripts or {}
-end)
-
-if not scripts then
-    warn("loader: invalid scripts.json")
-    return
-end
-
-local map = {}
-local supportedScripts = {}
-
-for _, s in ipairs(scripts) do
-    if s.available and s.loadstring then
-        if s.placeIds then
-            for _, pid in ipairs(s.placeIds) do
-                map["place_" .. tostring(pid)] = s
-            end
-        end
-        if s.placeId then
-            map["place_" .. tostring(s.placeId)] = s
-        end
-        if s.universeId then
-            map["universe_" .. tostring(s.universeId)] = s
-        end
-        table.insert(supportedScripts, s)
-    end
-end
-
-local match = map["place_" .. tostring(ID)]
-if not match and UNIVERSE_ID and UNIVERSE_ID > 0 then
-    match = map["universe_" .. tostring(UNIVERSE_ID)]
-end
-
-if not match and UNIVERSE_ID and UNIVERSE_ID > 0 then
-    local res = Fetch("https://games.roblox.com/v1/games?universeIds=" .. tostring(UNIVERSE_ID))
-    if res then
-        local okJson, data = pcall(function() 
-            return game:GetService("HttpService"):JSONDecode(res) 
-        end)
-        if okJson and data and data.data and data.data[1] and data.data[1].rootPlaceId then
-            match = map["place_" .. tostring(data.data[1].rootPlaceId)]
-        end
-    end
-end
-
-if match then
-    local url = match.loadstring:match("https?://[^'\"]+")
-    local code = Fetch(url .. "?t=" .. tostring(tick()))
-    
-    if code and #code > 0 then
-        local func, err = loadstring(code)
-        if func then
-            func()
-        else
-            warn("loader: failed to compile script " .. match.name .. " - " .. tostring(err))
-        end
-    else
-        warn("loader: failed to download " .. match.name)
-    end
-    return
-end
-
-local CoreGui = game:GetService("CoreGui")
-local TS = game:GetService("TweenService")
-local UIS = game:GetService("UserInputService")
-
-for _, c in ipairs(CoreGui:GetChildren()) do
-    if c.Name == "loader_unsupported" then c:Destroy() end
-end
-
+local Players = game:GetService("Players")
+local Http = game:GetService("HttpService")
+local Input = game:GetService("UserInputService")
+local BASE = "https://raw.githubusercontent.com/cutenzjk/bladeball/main/"
+local alive, busy = true, false
+local connections = {}
 local gui = Instance.new("ScreenGui")
-gui.Name = "loader_unsupported"
+gui.Name = "NZJK_GamePicker"
 gui.ResetOnSpawn = false
-gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-gui.DisplayOrder = 999
 gui.IgnoreGuiInset = true
-gui.Parent = CoreGui
+gui.DisplayOrder = 10000
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
-local bg = Instance.new("Frame")
-bg.Size = UDim2.fromScale(1, 1)
-bg.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-bg.BackgroundTransparency = 0.55
-bg.BorderSizePixel = 0
-bg.Parent = gui
-
-local card = Instance.new("Frame")
-card.Size = UDim2.fromOffset(360, 0)
-card.AutomaticSize = Enum.AutomaticSize.Y
-card.AnchorPoint = Vector2.new(0.5, 0.5)
-card.Position = UDim2.fromScale(0.5, 0.5)
-card.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
-card.BorderSizePixel = 0
-card.Parent = gui
-
-local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(40, 40, 40)
-stroke.Thickness = 1
-stroke.Parent = card
-
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 6)
-corner.Parent = card
-
-local pad = Instance.new("UIPadding")
-pad.PaddingLeft = UDim.new(0, 20)
-pad.PaddingRight = UDim.new(0, 20)
-pad.PaddingTop = UDim.new(0, 18)
-pad.PaddingBottom = UDim.new(0, 18)
-pad.Parent = card
-
-local layout = Instance.new("UIListLayout")
-layout.Padding = UDim.new(0, 10)
-layout.SortOrder = Enum.SortOrder.LayoutOrder
-layout.Parent = card
-
-local title = Instance.new("TextLabel")
-title.LayoutOrder = 1
-title.Size = UDim2.fromOffset(0, 18)
-title.AutomaticSize = Enum.AutomaticSize.X
-title.BackgroundTransparency = 1
-title.Text = "game not supported"
-title.Font = Enum.Font.GothamMedium
-title.TextSize = 13
-title.TextColor3 = Color3.fromRGB(225, 225, 225)
-title.TextXAlignment = Enum.TextXAlignment.Left
-title.Parent = card
-
-local sub = Instance.new("TextLabel")
-sub.LayoutOrder = 2
-sub.Size = UDim2.new(1, 0, 0, 14)
-sub.BackgroundTransparency = 1
-sub.Text = "this place isn't on our supported list yet."
-sub.Font = Enum.Font.Gotham
-sub.TextSize = 11
-sub.TextColor3 = Color3.fromRGB(130, 130, 130)
-sub.TextXAlignment = Enum.TextXAlignment.Left
-sub.Parent = card
-
-local pidBox = Instance.new("Frame")
-pidBox.LayoutOrder = 3
-pidBox.Size = UDim2.new(1, 0, 0, 28)
-pidBox.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
-pidBox.BorderSizePixel = 0
-pidBox.Parent = card
-
-local pidCorner = Instance.new("UICorner")
-pidCorner.CornerRadius = UDim.new(0, 4)
-pidCorner.Parent = pidBox
-
-local pidText = Instance.new("TextLabel")
-pidText.Size = UDim2.fromScale(1, 1)
-pidText.BackgroundTransparency = 1
-pidText.Text = "placeId: " .. tostring(ID)
-pidText.Font = Enum.Font.Code
-pidText.TextSize = 11
-pidText.TextColor3 = Color3.fromRGB(160, 160, 160)
-pidText.TextXAlignment = Enum.TextXAlignment.Center
-pidText.Parent = pidBox
-
-local div = Instance.new("Frame")
-div.LayoutOrder = 4
-div.Size = UDim2.new(1, 0, 0, 1)
-div.BackgroundColor3 = Color3.fromRGB(36, 36, 36)
-div.BorderSizePixel = 0
-div.Parent = card
-
-local supLabel = Instance.new("TextLabel")
-supLabel.LayoutOrder = 5
-supLabel.Size = UDim2.fromOffset(0, 12)
-supLabel.AutomaticSize = Enum.AutomaticSize.X
-supLabel.BackgroundTransparency = 1
-supLabel.Text = "supported"
-supLabel.Font = Enum.Font.GothamMedium
-supLabel.TextSize = 10
-supLabel.TextColor3 = Color3.fromRGB(100, 100, 100)
-supLabel.TextXAlignment = Enum.TextXAlignment.Left
-supLabel.Parent = card
-
-local list = Instance.new("Frame")
-list.LayoutOrder = 6
-list.Size = UDim2.new(1, 0, 0, 0)
-list.AutomaticSize = Enum.AutomaticSize.Y
-list.BackgroundTransparency = 1
-list.Parent = card
-
-local listLayout = Instance.new("UIListLayout")
-listLayout.Padding = UDim.new(0, 6)
-listLayout.Parent = list
-
-local count = 0
-for _, s in ipairs(supportedScripts) do
-    count = count + 1
-    local item = Instance.new("Frame")
-    item.Size = UDim2.new(1, 0, 0, 18)
-    item.BackgroundTransparency = 1
-    item.Parent = list
-
-    local dot = Instance.new("Frame")
-    dot.Size = UDim2.fromOffset(4, 4)
-    dot.AnchorPoint = Vector2.new(0, 0.5)
-    dot.Position = UDim2.new(0, 2, 0.5, 0)
-    dot.BackgroundColor3 = Color3.fromRGB(90, 90, 90)
-    dot.BorderSizePixel = 0
-    dot.Parent = item
-    local dc = Instance.new("UICorner"); dc.CornerRadius = UDim.new(1, 0); dc.Parent = dot
-
-    local name = Instance.new("TextLabel")
-    name.Size = UDim2.new(1, -80, 1, 0)
-    name.Position = UDim2.fromOffset(14, 0)
-    name.BackgroundTransparency = 1
-    name.Text = s.name
-    name.Font = Enum.Font.Gotham
-    name.TextSize = 11
-    name.TextColor3 = Color3.fromRGB(200, 200, 200)
-    name.TextXAlignment = Enum.TextXAlignment.Left
-    name.TextTruncate = Enum.TextTruncate.AtEnd
-    name.Parent = item
-
-    local gameName = Instance.new("TextLabel")
-    gameName.Size = UDim2.new(0, 70, 1, 0)
-    gameName.Position = UDim2.new(1, -70, 0, 0)
-    gameName.BackgroundTransparency = 1
-    gameName.Text = s.game
-    gameName.Font = Enum.Font.Gotham
-    gameName.TextSize = 10
-    gameName.TextColor3 = Color3.fromRGB(110, 110, 110)
-    gameName.TextXAlignment = Enum.TextXAlignment.Right
-    gameName.TextTruncate = Enum.TextTruncate.AtEnd
-    gameName.Parent = item
+local function unload()
+    if not alive then return end
+    alive = false
+    for _, connection in ipairs(connections) do connection:Disconnect() end
+    gui:Destroy()
+    if env.NZJK_LOADER_UNLOAD == unload then env.NZJK_LOADER_UNLOAD = nil end
+end
+env.NZJK_LOADER_UNLOAD = unload
+local function connect(signal, callback)
+    table.insert(connections, signal:Connect(callback))
+end
+local function make(class, parent, props)
+    local obj = Instance.new(class)
+    for k, v in pairs(props) do obj[k] = v end
+    obj.Parent = parent
+    return obj
+end
+local function round(obj, radius)
+    make("UICorner", obj, { CornerRadius = UDim.new(0, radius) })
+end
+local function fetch(url)
+    local ok, text = pcall(function() return game:HttpGet(url) end)
+    if not ok or type(text) ~= "string" or #text == 0 then return nil end
+    return text
 end
 
-if count == 0 then
-    local empty = Instance.new("TextLabel")
-    empty.Size = UDim2.new(1, 0, 0, 16)
-    empty.BackgroundTransparency = 1
-    empty.Text = "no scripts available yet"
-    empty.Font = Enum.Font.Gotham
-    empty.TextSize = 11
-    empty.TextColor3 = Color3.fromRGB(100, 100, 100)
-    empty.TextXAlignment = Enum.TextXAlignment.Left
-    empty.Parent = list
+local parent
+pcall(function() parent = gethui and gethui() end)
+if not parent then pcall(function() parent = game:GetService("CoreGui") end) end
+local mounted = parent and pcall(function() gui.Parent = parent end)
+if not mounted then gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui") end
+
+local overlay = make("TextButton", gui, {
+    Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(),
+    BackgroundTransparency = 0.35, Text = "", AutoButtonColor = false,
+})
+local card = make("Frame", overlay, {
+    AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromScale(0.92, 0.85), BackgroundColor3 = Color3.fromRGB(19, 21, 29),
+    BorderSizePixel = 0,
+})
+make("UISizeConstraint", card, { MaxSize = Vector2.new(480, 560) })
+round(card, 14)
+make("UIStroke", card, { Color = Color3.fromRGB(66, 73, 95), Thickness = 1 })
+local function label(parentObj, text, y, height, size, color)
+    return make("TextLabel", parentObj, {
+        BackgroundTransparency = 1, Position = UDim2.fromOffset(22, y),
+        Size = UDim2.new(1, -44, 0, height), Text = text,
+        Font = Enum.Font.GothamMedium, TextSize = size, TextColor3 = color,
+        TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+    })
 end
+local white = Color3.fromRGB(239, 242, 255)
+local muted = Color3.fromRGB(161, 170, 192)
+label(card, "nzjk hub", 18, 30, 24, white)
+label(card, "Choose a game", 52, 20, 14, muted)
+local close = make("TextButton", card, {
+    Name = "Close", Position = UDim2.new(1, -52, 0, 18),
+    Size = UDim2.fromOffset(32, 30), BackgroundColor3 = Color3.fromRGB(38, 42, 55),
+    Text = "X", TextColor3 = white, Font = Enum.Font.GothamBold, TextSize = 14,
+})
+round(close, 8)
+connect(close.Activated, unload)
 
-local footer = Instance.new("Frame")
-footer.LayoutOrder = 7
-footer.Size = UDim2.new(1, 0, 0, 14)
-footer.BackgroundTransparency = 1
-footer.Parent = card
-
-local footText = Instance.new("TextLabel")
-footText.Size = UDim2.fromScale(1, 1)
-footText.BackgroundTransparency = 1
-footText.Text = "scripts.dev · auto-close in 6s"
-footText.Font = Enum.Font.Gotham
-footText.TextSize = 10
-footText.TextColor3 = Color3.fromRGB(80, 80, 80)
-footText.TextXAlignment = Enum.TextXAlignment.Center
-footText.Parent = footer
-
-card.BackgroundTransparency = 1
-stroke.Transparency = 1
-bg.BackgroundTransparency = 1
-TS:Create(bg, TweenInfo.new(0.25), { BackgroundTransparency = 0.55 }):Play()
-TS:Create(card, TweenInfo.new(0.25), { BackgroundTransparency = 0 }):Play()
-TS:Create(stroke, TweenInfo.new(0.25), { Transparency = 0 }):Play()
-
-UIS.InputBegan:Connect(function(i, p)
-    if p then return end
-    if i.KeyCode == Enum.KeyCode.Escape or i.UserInputType == Enum.UserInputType.MouseButton2 then
-        TS:Create(bg, TweenInfo.new(0.2), { BackgroundTransparency = 1 }):Play()
-        TS:Create(card, TweenInfo.new(0.2), { BackgroundTransparency = 1 }):Play()
-        TS:Create(stroke, TweenInfo.new(0.2), { Transparency = 1 }):Play()
-        task.delay(0.22, function() gui:Destroy() end)
+local search = make("TextBox", card, {
+    Name = "Search", Position = UDim2.fromOffset(22, 86), Size = UDim2.new(1, -44, 0, 40),
+    BackgroundColor3 = Color3.fromRGB(29, 33, 45), TextColor3 = white,
+    PlaceholderColor3 = muted, PlaceholderText = "Search games...", Text = "",
+    Font = Enum.Font.Gotham, TextSize = 14, ClearTextOnFocus = false,
+})
+round(search, 8)
+make("UIPadding", search, { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) })
+local list = make("ScrollingFrame", card, {
+    Name = "Games", Position = UDim2.fromOffset(22, 140), Size = UDim2.new(1, -44, 1, -260),
+    BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4,
+    ScrollBarImageColor3 = Color3.fromRGB(105, 117, 155), CanvasSize = UDim2.new(),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y,
+})
+make("UIListLayout", list, { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder })
+local status = label(card, "Loading games...", 0, 38, 12, muted)
+status.Name = "Status"
+status.Position = UDim2.new(0, 22, 1, -108)
+status.TextWrapped = true
+status.TextTruncate = Enum.TextTruncate.None
+local loadButton = make("TextButton", card, {
+    Name = "Load", Position = UDim2.new(0, 22, 1, -62), Size = UDim2.new(1, -44, 0, 42),
+    BackgroundColor3 = Color3.fromRGB(91, 103, 225), Text = "Select a game",
+    TextColor3 = white, Font = Enum.Font.GothamBold, TextSize = 14,
+})
+round(loadButton, 8)
+connect(Input.InputBegan, function(key, processed)
+    if not processed and key.KeyCode == Enum.KeyCode.RightShift then
+        gui.Enabled = not gui.Enabled
     end
 end)
 
-task.delay(6, function()
-    if gui.Parent then
-        TS:Create(bg, TweenInfo.new(0.25), { BackgroundTransparency = 1 }):Play()
-        TS:Create(card, TweenInfo.new(0.25), { BackgroundTransparency = 1 }):Play()
-        TS:Create(stroke, TweenInfo.new(0.25), { Transparency = 1 }):Play()
-        task.delay(0.27, function() if gui.Parent then gui:Destroy() end end)
+local chess = {
+    id = "rochess", name = "nzjk hub", game = "RoChess",
+    placeId = 130878180532794, available = true,
+    url = BASE .. "chess/nzjk-hub.luau",
+}
+local selected
+local rows = {}
+local function matches(entry)
+    if tonumber(entry.placeId) == game.PlaceId then return true end
+    if tonumber(entry.universeId) == game.GameId and game.GameId > 0 then return true end
+    if type(entry.placeIds) == "table" then
+        for _, id in ipairs(entry.placeIds) do
+            if tonumber(id) == game.PlaceId then return true end
+        end
     end
+    return false
+end
+local function selectEntry(entry)
+    if busy then return end
+    selected = entry
+    for _, row in ipairs(rows) do
+        row.button.BackgroundColor3 = row.entry == entry
+            and Color3.fromRGB(55, 64, 112) or Color3.fromRGB(29, 33, 45)
+    end
+    loadButton.Text = "Load " .. entry.game
+    status.Text = matches(entry) and ("Ready: " .. entry.game .. " is your current game.")
+        or ("Join " .. entry.game .. " before loading this script.")
+end
+local function getUrl(entry)
+    local url = entry.url
+    if not url and type(entry.loadstring) == "string" then
+        url = entry.loadstring:match("https://[^'\"%s]+")
+    end
+    if type(url) ~= "string" or not url:match("^https://") then return nil end
+    return url
+end
+
+connect(loadButton.Activated, function()
+    if busy or not selected then return end
+    local entry = selected
+    if not matches(entry) then status.Text = "Join " .. entry.game .. " first, then run this loader."; return end
+    local url = getUrl(entry)
+    if not url then status.Text = "No valid download URL for this game."; return end
+    busy = true
+    loadButton.Text = "Loading..."
+    status.Text = "Downloading " .. entry.game .. "..."
+    task.spawn(function()
+        local source = fetch(url)
+        if not alive then return end
+        if not source then
+            busy = false; loadButton.Text = "Retry " .. entry.game
+            status.Text = "Download failed. Check your connection and retry."; return
+        end
+        local fn, err = loadstring(source)
+        if not fn then
+            busy = false; loadButton.Text = "Retry " .. entry.game
+            status.Text = "Script could not compile. See console."
+            warn("nzjk hub: " .. tostring(err)); return
+        end
+        gui.Enabled = false
+        local ok, runError = pcall(fn)
+        if not alive then return end
+        if ok then unload() else
+            gui.Enabled = true; busy = false
+            loadButton.Text = "Retry " .. entry.game
+            status.Text = "Script failed to start. See console."
+            warn("nzjk hub: " .. tostring(runError))
+        end
+    end)
+end)
+
+task.spawn(function()
+    local entries = {
+        chess,
+        {
+            id = "bladeball", name = "nzjk hub", game = "Blade Ball",
+            placeId = 13772394625, available = true,
+            url = BASE .. "scripts/blade_mac.lua",
+        },
+    }
+    if not alive then return end
+    table.sort(entries, function(a, b)
+        if matches(a) ~= matches(b) then return matches(a) end
+        return a.game:lower() < b.game:lower()
+    end)
+    for i, entry in ipairs(entries) do
+        local button = make("TextButton", list, {
+            Name = "Game_" .. tostring(entry.id or i), LayoutOrder = i, Size = UDim2.new(1, -8, 0, 48),
+            BackgroundColor3 = Color3.fromRGB(29, 33, 45), TextColor3 = white,
+            Text = entry.game .. (matches(entry) and "  [Current game]" or ""),
+            Font = Enum.Font.GothamMedium, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+        })
+        round(button, 8)
+        make("UIPadding", button, { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 10) })
+        table.insert(rows, { entry = entry, button = button })
+        connect(button.Activated, function() selectEntry(entry) end)
+    end
+    connect(search:GetPropertyChangedSignal("Text"), function()
+        local query, count = search.Text:lower(), 0
+        for _, row in ipairs(rows) do
+            row.button.Visible = row.entry.game:lower():find(query, 1, true) ~= nil
+            if row.button.Visible then count = count + 1 end
+        end
+        list.CanvasPosition = Vector2.zero
+        if not busy then status.Text = count == 0 and "No games match your search." or "Select a game, then press Load." end
+    end)
+    status.Text = "Select RoChess or Blade Ball, then press Load."
 end)
