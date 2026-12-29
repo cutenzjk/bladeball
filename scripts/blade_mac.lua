@@ -1,6 +1,6 @@
 local BB_Mac = loadstring(game:HttpGet("https://raw.githubusercontent.com/cutenzjk/bladeball/main/scripts/echo_lib.lua?v=1.1.71"))()
-local BB_Version = "1.1.71-rezolve"
-local BB_UIVersion = "Rezolve"
+local BB_Version = "1.1.71-nzjk"
+local BB_UIVersion = "nzjk hub"
 local BB_Window
 
 local BB_Players = cloneref(game:GetService("Players"))
@@ -131,7 +131,7 @@ pcall(function()
 end)
 
 if not BB_TokenFound then
-    warn("Blade Ball Hub: remote not found or executor not supported.")
+    warn("nzjk hub: remote not found or executor not supported.")
     return
 end
 
@@ -577,7 +577,7 @@ function BB_AutoParry.start()
                     end
                 end)
                 if not ok then
-                    warn("Blade Ball Hub parry error: " .. tostring(err))
+                    warn("nzjk hub parry error: " .. tostring(err))
                 end
                 BB_System.__properties.__parried = true
             end
@@ -1351,7 +1351,7 @@ BB_RunService.Heartbeat:Connect(function()
 end)
 
 BB_Window = BB_Mac:Window({
-    Title = "Rezolve",
+    Title = "nzjk hub",
     Version = BB_Version,
     Size = UDim2.fromOffset(660, 560),
     AcrylicBlur = true,
@@ -1481,5 +1481,5 @@ BB_System.__properties.__play_animation = true
 BB_AutoParry.start()
 BB_AutoSpam.start()
 
-BB_Window:Notify({ Title = "Rezolve", Description = "Loaded v" .. BB_Version, Lifetime = 3 })
+BB_Window:Notify({ Title = "nzjk hub", Description = "Loaded v" .. BB_Version, Lifetime = 3 })
 
